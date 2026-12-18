@@ -1,11 +1,11 @@
 {
-  "name": "RIO // CYBER TERMINAL HUD",
-  "short_name": "RIO HUD",
-  "description": "Trang cá nhân sci-fi HUD chính thức của Rio (@Rioysl).",
+  "name": "Rio (@Rioysl)",
+  "short_name": "Rio",
+  "description": "Trang cá nhân của Rio (@Rioysl). Quản lý nhóm Telegram và chia sẻ các dự án web nhỏ.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#040706",
-  "theme_color": "#040706",
+  "background_color": "#10100E",
+  "theme_color": "#10100E",
   "orientation": "any",
   "icons": [
     {
