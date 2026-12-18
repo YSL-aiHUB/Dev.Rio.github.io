@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="mint">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>RIO // SYS.09 — Official HUD</title>
+  <meta name="description" content="Trang cá nhân HUD sci-fi chính thức của Rio (@Rioysl). Tham gia nhóm Telegram và kênh TikTok." />
+
+  <!-- PWA & Mobile Compatibility (iOS / Android) -->
+  <meta name="theme-color" content="#040706" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RIO HUD" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23040706'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%238fffe0' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='bold' fill='%238fffe0' text-anchor='middle'%3ERIO%3C/text%3E%3C/svg%3E" />
+
+  <!-- SEO / Open Graph / Twitter Card -->
+  <meta property="og:title" content="RIO // SYS.09 — Official Terminal" />
+  <meta property="og:description" content="Admin Telegram & Creative Builder. Kết nối ngay với Rio (@Rioysl)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/poster-landscape.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RIO // SYS.09 — Official Terminal" />
+  <meta name="twitter:description" content="Trang cá nhân HUD sci-fi của Rio (@Rioysl)." />
+
+  <!-- Google Fonts: Share Tech Mono + JetBrains Mono (dự phòng dấu tiếng Việt) + Chakra Petch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="is-booting">
+  <!-- Lớp phủ Scanline & Nhiễu hạt CSS -->
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div class="crt-noise" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       MÀN HÌNH KHỞI ĐỘNG (BOOT SEQUENCE + TAP TO ENTER)
+  ========================================================== -->
+  <div class="boot-screen" id="boot-screen" role="dialog" aria-modal="true" aria-label="System Boot">
+    <div class="boot-frame">
+      <div class="boot-top-meta">
+        <span>BIO-OS // REV.1996.09</span>
+        <span>NODE: RIO-CORE</span>
+      </div>
+
+      <pre class="boot-log" id="boot-log" aria-live="polite"></pre>
+
+      <div class="boot-progress-wrap">
+        <div class="boot-progress-meta">
+          <span data-i18n="boot_loading">ĐANG KHỞI TẠO HỆ THỐNG...</span>
+          <span id="boot-percent">0%</span>
+        </div>
+        <div class="boot-progress-track">
+          <div class="boot-progress-bar" id="boot-bar"></div>
+        </div>
+      </div>
+
+      <button type="button" class="boot-enter-btn" id="enter-btn" disabled>
+        <span class="glitch-text" data-text="CHẠM ĐỂ VÀO / TAP TO ENTER" data-i18n="boot_enter">
+          CHẠM ĐỂ VÀO / TAP TO ENTER
+        </span>
+      </button>
+
+      <p class="boot-hint" data-i18n="boot_hint">
+        Cú chạm đầu tiên sẽ kích hoạt âm thanh nền và cảm biến nghiêng 3D (nếu thiết bị hỗ trợ).
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       KHUNG HUD CHÍNH (TỰ THÍCH ỨNG DỌC & NGANG)
+  ========================================================== -->
+  <div class="hud-viewport" id="hud-viewport">
+    <!-- Dải chữ dọc bên trái (chuyển thành thanh ngang khi xoay dọc) -->
+    <aside class="side-rail" data-depth="0.45" aria-label="System Identity Strip">
+      <button type="button" class="rail-logo" id="logo-trigger" aria-label="RIO Logo">
+        <span class="rail-logo-mark">RIO//09</span>
+        <span class="rail-serial">SN-8203-YSL</span>
+      </button>
+
+      <div class="rail-ticker" aria-hidden="true">
+        <span>NEURAL.LINK // @RIOYSL // SYS.ACTIVE // 1996-2026 // SECTOR.VN</span>
+      </div>
+
+      <div class="rail-stamp" aria-hidden="true">
+        <span>███</span>
+        <span>09X</span>
+      </div>
+    </aside>
+
+    <!-- Khu vực nội dung chính -->
+    <div class="hud-main">
+      <!-- HEADER ĐIỀU KHIỂN KỸ THUẬT -->
+      <header class="hud-panel hud-header reveal" data-depth="0.25">
+        <div class="header-left">
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>ONLINE</span>
+          </span>
+          <span class="tech-code" id="live-clock-header">00:00:00</span>
+          <span class="tech-code orient-badge" id="orient-badge">PORTRAIT</span>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" class="ctrl-chip" id="lang-toggle" aria-label="Đổi ngôn ngữ Việt/Anh">
+            VI | EN
+          </button>
+          <button type="button" class="ctrl-chip" id="theme-cycle" data-i18n-aria="aria_theme" aria-label="Đổi màu giao diện">
+            <span class="theme-swatch" aria-hidden="true"></span>
+            <span id="theme-label">MINT</span>
+          </button>
+          <button type="button" class="ctrl-chip" id="tilt-toggle" aria-pressed="true">
+            TILT: <span id="tilt-state">ON</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- LƯỚI PANEL CHÍNH -->
+      <main class="hud-grid" id="hud-grid">
+        <!-- 1. PANEL VIDEO HAI BẢN (DỌC 9:16 / NGANG 16:9) -->
+        <section class="hud-panel panel-video reveal" id="hero-stage" data-depth="0.65" aria-label="Hero Video Display">
+          <div class="panel-bar">
+            <span class="panel-tag">CAM.01 // LIVE_FEED</span>
+            <span class="panel-micro">H.264 // <span id="video-ratio-label">9:16</span></span>
+          </div>
+
+          <div class="video-frame">
+            <!-- Góc ngắm HUD -->
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+
+            <!-- 1 thẻ video duy nhất, đổi src bằng JS theo hướng màn hình -->
+            <video
+              id="hero-video"
+              class="hero-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              webkit-playsinline
+              preload="metadata"
+              poster="assets/poster-portrait.jpg"
+            ></video>
+
+            <!-- Lớp che poster + glitch khi chuyển hướng -->
+            <img
+              id="hero-poster-mask"
+              class="hero-poster-mask"
+              src="assets/poster-portrait.jpg"
+              alt="Rio Visual Poster"
+              data-i18n-alt="poster_alt"
+            />
+
+            <!-- Nút dự phòng khi video lỗi hoặc bị chế độ Tiết kiệm pin chặn -->
+            <button type="button" class="video-fallback-btn is-hidden" id="video-fallback-btn">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span data-i18n="tap_to_play">CHẠM ĐỂ PHÁT</span>
+            </button>
+
+            <!-- Bộ nút điều khiển video góc dưới -->
+            <div class="video-hud-controls">
+              <button type="button" class="vid-btn" id="video-play-btn" data-i18n-aria="aria_vid_play" aria-label="Tạm dừng hoặc phát video">
+                <span id="video-play-label">PAUSE</span>
+              </button>
+              <button type="button" class="vid-btn" id="video-mute-btn" data-i18n-aria="aria_vid_mute" aria-label="Bật hoặc tắt tiếng video">
+                <span id="video-mute-label">MUTED</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dải log kỹ thuật dưới khung video (mô-típ ảnh tham chiếu) -->
+          <div class="video-telemetry-strip">
+            <span class="rec-indicator"><span class="rec-dot"></span>REC</span>
+            <div class="log-marquee" id="sys-log-feed" aria-live="off">
+              [SYS] READY // NODE @RIOYSL CONNECTED...
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PANEL HỒ SƠ + CRT TELEMETRY + KỸ NĂNG -->
+        <section class="hud-panel panel-profile reveal" data-depth="0.4" aria-label="Profile Information">
+          <div class="panel-bar">
+            <span class="panel-tag">UNIT // PROFILE_DATA</span>
+            <span class="panel-micro">ID: @RIOYSL</span>
+          </div>
+
+          <!-- Khối CRT sóng màu ngang mô-típ ảnh mẫu + thông số đếm tăng -->
+          <div class="crt-monitor-box">
+            <div class="crt-spectrum" aria-hidden="true">
+              <div class="spectrum-band band-red"></div>
+              <div class="spectrum-band band-blue"></div>
+              <div class="spectrum-band band-mint"></div>
+            </div>
+            <div class="crt-stats-grid">
+              <div class="stat-cell">
+                <span class="stat-label" data-i18n="stat_views">LƯỢT XEM</span>
+                <span class="stat-val" id="view-count">8.203</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label" data-i18n="stat_projects">DỰ ÁN</span>
+                <span class="stat-val" data-count-target="24">0</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label" data-i18n="stat_uptime">HOẠT ĐỘNG</span>
+                <span class="stat-val">2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tên, Vai trò & Bio Typewriter -->
+          <div class="identity-block">
+            <div class="identity-title-row">
+              <h1 class="hud-name glitch-target" data-text="RIO">RIO</h1>
+              <span class="handle-badge">@Rioysl</span>
+            </div>
+            <p class="hud-role" data-i18n="role">Admin Cộng Đồng &amp; Kiến Tạo Không Gian Số</p>
+            <p class="hud-bio">
+              <span id="bio-typewriter"></span><span class="cursor-block" aria-hidden="true">█</span>
+            </p>
+          </div>
+
+          <!-- Thẻ kỹ năng -->
+          <div class="sub-block">
+            <h2 class="sub-heading" data-i18n="skills_title">KỸ NĂNG // MODULES</h2>
+            <ul class="skills-list" id="skills-list">
+              <li>Community Ops</li>
+              <li>Telegram Bots</li>
+              <li>UI/UX Sci-Fi</li>
+              <li>HTML / CSS / JS</li>
+              <li>Motion &amp; Video</li>
+              <li>Web Audio</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3. PANEL 3 DỰ ÁN NỔI BẬT -->
+        <section class="hud-panel panel-projects reveal" data-depth="0.35" aria-label="Featured Projects">
+          <div class="panel-bar">
+            <span class="panel-tag" data-i18n="projects_tag">ARCHIVE // 03 DỰ ÁN NỔI BẬT</span>
+            <span class="panel-micro">VER.26</span>
+          </div>
+
+          <div class="projects-grid">
+            <a class="project-card" href="https://t.me/+AkHzMcYfN2VhYTVl" target="_blank" rel="noopener noreferrer">
+              <div class="proj-head">
+                <span class="proj-id">PRJ.01</span>
+                <span class="proj-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3 class="proj-title" data-i18n="p1_title">Rio Telegram Hub</h3>
+              <p class="proj-desc" data-i18n="p1_desc">Cộng đồng kết nối trực tiếp, cập nhật tài nguyên và chia sẻ công cụ mới mỗi tuần.</p>
+            </a>
+
+            <a class="project-card" href="https://www.tiktok.com/@vevewhefsxw_alo?_r=1&_t=ZS-9CKgkCYcv0q" target="_blank" rel="noopener noreferrer">
+              <div class="proj-head">
+                <span class="proj-id">PRJ.02</span>
+                <span class="proj-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3 class="proj-title" data-i18n="p2_title">Visual Motion Lab</h3>
+              <p class="proj-desc" data-i18n="p2_desc">Chuỗi video ngắn, hiệu ứng 3D intro và giao diện tối giản đăng tải trên TikTok.</p>
+            </a>
+
+            <a class="project-card" href="#mini-terminal">
+              <div class="proj-head">
+                <span class="proj-id">PRJ.03</span>
+                <span class="proj-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3 class="proj-title" data-i18n="p3_title">Cyber HUD Portfolio</h3>
+              <p class="proj-desc" data-i18n="p3_desc">Giao diện web tương tác thuần CSS/JS tích hợp cảm biến nghiêng, âm thanh và đa ngôn ngữ.</p>
+            </a>
+          </div>
+        </section>
+
+        <!-- 4. PANEL ĐIỀU KHIỂN CƠ HỌC: CTA + CHIA SẺ + QR + TERMINAL MINI -->
+        <section class="hud-panel panel-console reveal" data-depth="0.5" aria-label="Control Console">
+          <div class="panel-bar">
+            <span class="panel-tag">DECK // CONTROL_CONSOLE</span>
+            <span class="panel-micro">I/O READY</span>
+          </div>
+
+          <!-- Bảng điều khiển nút CTA (trên màn hình dọc sẽ cố định ở đáy vùng ngón cái) -->
+          <div class="cta-dock" id="cta-dock">
+            <a
+              href="https://t.me/+AkHzMcYfN2VhYTVl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-btn cta-primary glitch-target"
+              data-haptic="true"
+            >
+              <svg class="cta-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.9 4.2a1.2 1.2 0 0 0-1.3-.2L2.8 11.1a1.2 1.2 0 0 0 .1 2.2l4.5 1.5 1.7 5.3a1 1 0 0 0 1.7.4l2.5-2.5 4.7 3.5a1.2 1.2 0 0 0 1.9-.7l3-15.4a1.2 1.2 0 0 0-1-1.2zM9.7 14.3l8.6-6.2-6.7 7.6-.3 2.7-1.2-3.7-3.4-1.1 12.1-4.8-9.1 5.5z"/>
+              </svg>
+              <span data-i18n="cta_telegram">Tham gia nhóm Telegram</span>
+            </a>
+
+            <a
+              href="https://www.tiktok.com/@vevewhefsxw_alo?_r=1&_t=ZS-9CKgkCYcv0q"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-btn cta-secondary glitch-target"
+              data-haptic="true"
+            >
+              <svg class="cta-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.6 6.7a4.9 4.9 0 0 1-3.9-2.8V3h-3.4v12.4a2.9 2.9 0 1 1-2-2.7V9.2a6.4 6.4 0 1 0 5.4 6.3V9.1a8.2 8.2 0 0 0 4.8 1.5V7.2c-.3 0-.6-.2-.9-.5z"/>
+              </svg>
+              <span data-i18n="cta_tiktok">Kênh TikTok</span>
+            </a>
+          </div>
+
+          <!-- Thanh tiện ích máy móc: Copy link, Web Share, QR Code -->
+          <div class="utility-deck">
+            <button type="button" class="deck-btn" id="copy-link-btn" data-haptic="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-i18n="btn_copy">Sao chép link</span>
+            </button>
+
+            <button type="button" class="deck-btn" id="share-btn" data-haptic="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+              </svg>
+              <span data-i18n="btn_share">Chia sẻ</span>
+            </button>
+
+            <button type="button" class="deck-btn" id="qr-btn" data-haptic="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/>
+              </svg>
+              <span data-i18n="btn_qr">Mã QR</span>
+            </button>
+          </div>
+
+          <!-- TERMINAL MINI TƯƠNG TÁC -->
+          <div class="mini-terminal" id="mini-terminal">
+            <div class="term-header">
+              <span>RIO@SYS09:~$</span>
+              <span data-i18n="term_hint">Gõ "help" để xem lệnh</span>
+            </div>
+            <div class="term-output" id="term-output" role="log" aria-live="polite"></div>
+            <form class="term-form" id="term-form" autocomplete="off">
+              <label for="term-input" class="term-prompt" aria-hidden="true">&gt;</label>
+              <input
+                type="text"
+                id="term-input"
+                class="term-input"
+                inputmode="text"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="help, about, skills, telegram, tiktok, lang, theme..."
+                data-i18n-placeholder="term_placeholder"
+                aria-label="Terminal command input"
+              />
+              <button type="submit" class="term-send" data-haptic="true">RUN</button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <!-- FOOTER KIỂU TERMINAL -->
+      <footer class="hud-panel hud-footer reveal">
+        <span data-i18n="footer_copy">© 2026 RIO (@Rioysl) // ALL SYSTEMS OPERATIONAL</span>
+        <span class="footer-clock" id="footer-clock">SYS.TIME 00:00:00</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CỤM NHẠC NỀN CỐ ĐỊNH Ở GÓC + MENU ÂM LƯỢNG
+  ========================================================== -->
+  <div class="audio-dock" id="audio-dock">
+    <div class="audio-menu is-hidden" id="audio-menu" role="region" aria-label="Volume Control">
+      <div class="audio-menu-row">
+        <span data-i18n="audio_vol">ÂM LƯỢNG</span>
+        <span id="volume-val">35%</span>
+      </div>
+      <input type="range" id="volume-slider" min="0" max="100" value="35" aria-label="Âm lượng nhạc nền" />
+      <button type="button" class="audio-menu-btn" id="audio-mute-btn" data-i18n="audio_toggle">Bật / Tắt âm</button>
+    </div>
+
+    <button type="button" class="audio-fab" id="audio-fab" aria-label="Điều khiển nhạc nền" aria-expanded="false">
+      <span class="eq-bars" id="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span class="audio-fab-label" id="audio-state-label">BGM</span>
+    </button>
+  </div>
+
+  <!-- CHỈ DÙNG NHẠC KHÔNG BẢN QUYỀN HOẶC NHẠC DO CHÍNH BẠN SỞ HỮU -->
+  <audio id="bgm" loop preload="none" src="assets/bgm.mp3"></audio>
+
+  <!-- MODAL MÃ QR -->
+  <div class="modal-backdrop is-hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-panel">
+      <div class="panel-bar">
+        <span class="panel-tag" id="qr-title" data-i18n="qr_title">QR // TRUY CẬP NHANH</span>
+        <button type="button" class="modal-close-btn" id="qr-close" aria-label="Đóng">✕</button>
+      </div>
+      <div class="qr-body">
+        <div class="qr-frame">
+          <img id="qr-img" src="" alt="QR Code" width="180" height="180" loading="lazy" />
+        </div>
+        <p class="qr-url" id="qr-url-text"></p>
+        <p class="qr-note" data-i18n="qr_note">Quét bằng camera để mở trực tiếp trang này.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
