@@ -3,6 +3,7 @@
 Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS và JavaScript. Thiết kế theo hướng tạp chí tối giản, kết hợp hai tông **Đêm ấm** (`#10100E`) và **Giấy sáng** (`#F5F2EB`) bù đắp xen kẽ nhau.
 
 **Xem trực tiếp:** [ở đây](https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal)
+[preview](assets/preview.jpg)
 
 ## Build và triển khai bản bảo vệ
 
