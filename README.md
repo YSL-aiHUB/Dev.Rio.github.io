@@ -11,7 +11,7 @@ Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS
 
   <br />
 
-  <!-- Thanh điều hướng nhanh (dễ mở rộng thêm Docs/Changelog cho repo lớn) -->
+  <!-- Thanh điều hướng nhanh -->
   <sub>
     <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal"><strong>Mở #mini-terminal</strong></a>
     &nbsp;·&nbsp;
@@ -23,7 +23,10 @@ Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS
   <br />
   <br />
 
-  <!-- Badge động: tự động cập nhật, không cần sửa tay -->
+  <!-- Badge Developer riêng + các badge động của repo -->
+  <a href="https://github.com/ysl-aihub">
+    <img src="https://img.shields.io/badge/DEVELOPER-ysl--aihub-0969da?style=flat-square&logo=github&logoColor=white" alt="Developer ysl-aihub" />
+  </a>
   <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/stargazers">
     <img src="https://img.shields.io/github/stars/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="GitHub Stars" />
   </a>
@@ -33,7 +36,7 @@ Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS
   <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/issues">
     <img src="https://img.shields.io/github/issues/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="Open Issues" />
   </a>
-  <!-- Bỏ comment nếu repo đã có file LICENSE (đổi "main" thành tên nhánh mặc định nếu khác) -->
+  <!-- Bỏ comment nếu repo đã có file LICENSE (đổi "main" nếu nhánh mặc định khác) -->
   <!--
   <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="License" />
@@ -43,7 +46,7 @@ Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS
   <br />
   <br />
 
-  <!-- Ảnh preview: width="900" gọn trên màn hình lớn, tự co lại trên điện thoại -->
+  <!-- Ảnh preview -->
   <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal">
     <img src="assets/preview.jpg" alt="Preview giao diện web" width="900" />
   </a>
