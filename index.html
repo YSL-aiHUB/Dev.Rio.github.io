@@ -35,7 +35,7 @@
     <div class="scroll-rail-fill" id="scroll-progress"></div>
   </div>
 
-  <!-- Khối vật thể 3D tương tác (Three.js nhẹ) + lớp sương mờ dịu mắt -->
+  <!-- Hậu cảnh sương mờ + Vật thể 3D biến hình theo từng phần cuộn -->
   <div class="dream-stage" aria-hidden="true">
     <div class="mist-glow mist-one"></div>
     <div class="mist-glow mist-two"></div>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="page-shell" id="page-shell">
-    <!-- HEADER GỌN: NHẠC + NGHIÊNG 3D + SÁNG/TỐI -->
+    <!-- HEADER GỌN: NGHIÊNG 3D + NHẠC + SÁNG/TỐI -->
     <header class="site-header">
       <a href="#top" class="brand-mark">
         <span class="brand-name">Rio</span>
@@ -77,7 +77,7 @@
     </header>
 
     <main id="top">
-      <!-- HERO + KHUNG MEDIA 3D HAI HƯỚNG (DỌC / NGANG) -->
+      <!-- PHẦN 1: HERO + KHUNG MEDIA 3D HAI HƯỚNG -->
       <section class="editorial-layout" id="hero-section">
         <div class="hero-copy" data-scroll-hero="text">
           <div class="eyebrow-row reveal-soft">
@@ -117,7 +117,7 @@
           </div>
         </div>
 
-        <!-- KHUNG VIDEO / ẢNH 3D PHẢN HỒI THEO NGHIÊNG & CHẠM -->
+        <!-- KHUNG VIDEO / ẢNH 3D -->
         <div class="media-column reveal-soft" style="--delay: 0.12s" data-scroll-hero="media">
           <div class="media-stage-3d">
             <div class="media-frame tilt-surface" id="hero-tilt-card" data-tilt-max="8">
@@ -145,7 +145,7 @@
               <div class="specular-sheen" aria-hidden="true"></div>
 
               <div class="depth-tag" aria-hidden="true">
-                <span>Rio, 2026</span>
+                <span id="shape-indicator">01 / Dải lụa</span>
                 <span id="depth-ratio">4:5</span>
               </div>
 
@@ -165,8 +165,8 @@
         </div>
       </section>
 
-      <!-- MẢNG ĐẢO SẮC BÙ ĐẮP XEN KẼ: LIÊN KẾT CHÍNH THỨC -->
-      <section class="contrast-band" aria-labelledby="links-heading" data-scroll-unfold>
+      <!-- PHẦN 2: MẢNG ĐẢO SẮC BÙ ĐẮP XEN KẼ (LIÊN KẾT) -->
+      <section class="contrast-band" id="links-section" aria-labelledby="links-heading" data-scroll-unfold>
         <div class="band-header">
           <h2 class="section-title" id="links-heading">Liên kết</h2>
           <span class="band-note">Chỉ dùng đúng hai kênh bên dưới</span>
@@ -194,7 +194,7 @@
           </a>
 
           <a
-            href="https://www.tiktok.com/@rio004397?_r=1&_t=ZS-9CLh8CAxOnC"
+            href="https://www.tiktok.com/@rio004397?_r=1&_t=ZS-9CLtz3rw94C"
             target="_blank"
             rel="noopener noreferrer"
             class="channel-item tilt-surface"
@@ -205,7 +205,7 @@
               <span class="channel-index">02</span>
               <div class="channel-meta">
                 <span class="channel-name">Kênh TikTok</span>
-                <span class="channel-desc">@vevewhefsxw_alo</span>
+                <span class="channel-desc">@rio004397</span>
               </div>
             </div>
             <svg class="z-lift channel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -215,12 +215,19 @@
         </div>
       </section>
 
-      <!-- THẺ XẾP CHỒNG 3D DÍNH MÀN HÌNH (STICKY STACKED CARDS) -->
-      <section class="stacked-section" aria-labelledby="about-heading">
+      <!-- PHẦN 3: THẺ XẾP CHỒNG 3D DÍNH MÀN HÌNH + CÂU THƠ THEO GIỜ -->
+      <section class="stacked-section" id="stack-section" aria-labelledby="about-heading">
         <div class="stacked-lead reveal-soft">
           <h2 class="section-title" id="about-heading">Đang làm</h2>
           <p>Ba mảng việc nhỏ mình vẫn duy trì đều đặn. Kéo chậm xuống để xem từng tấm thẻ xếp lớp lên nhau.</p>
-          <span class="poetic-note">Lưu giữ năm 2026</span>
+
+          <!-- Trích dẫn thơ mộng tự đổi theo khung giờ Việt Nam -->
+          <div class="time-quote-box">
+            <span class="time-slot-tag" id="time-slot-tag">Buổi chiều</span>
+            <p class="poetic-note" id="poetic-time-note">
+              Chiều trôi chậm ngoài khung cửa, giữ nhịp làm việc vừa đủ.
+            </p>
+          </div>
         </div>
 
         <div class="stack-cards" id="stack-cards">
@@ -243,7 +250,7 @@
             </div>
             <h3 class="stack-title">Dựng clip ngắn và intro 3D</h3>
             <p class="stack-desc">
-              Cắt ghép video dọc cho TikTok (@vevewhefsxw_alo) và tự thử nghiệm các đoạn mở màn chuyển động nhẹ, chú trọng ánh sáng dịu và nhịp cắt vừa mắt thay vì nhồi quá nhiều hiệu ứng.
+              Cắt ghép video dọc cho TikTok (@rio004397) và tự thử nghiệm các đoạn mở màn chuyển động nhẹ, chú trọng ánh sáng dịu và nhịp cắt vừa mắt thay vì nhồi quá nhiều hiệu ứng.
             </p>
             <div class="stack-foot">Video dọc 9:16 và ngang 16:9</div>
           </article>
@@ -255,7 +262,7 @@
             </div>
             <h3 class="stack-title">Thiết kế trang cá nhân tĩnh</h3>
             <p class="stack-desc">
-              Tự tay chỉnh từng trang profile đặt trên GitHub Pages, cân chỉnh khoảng trắng, độ nghiêng 3D và chế độ sáng tối để khi mở trên điện thoại vẫn êm và nhanh.
+              Tự tay chỉnh từng trang profile đặt trên GitHub Pages, cân chỉnh khoảng trắng, vật thể 3D đổi dáng theo cuộn và chế độ sáng tối để khi mở trên điện thoại vẫn êm và nhanh.
             </p>
             <div class="stack-foot">HTML, CSS, JS thuần và Three.js nhẹ</div>
           </article>
@@ -272,6 +279,37 @@
       </div>
     </footer>
   </div>
+
+  <!-- THẺ LỜI CHỮ PHIM ĐỎ RƯỢU GÓC PHẢI DƯỚI -->
+  <aside class="lyric-widget" id="lyric-widget" aria-label="Góc lời chữ">
+    <button
+      type="button"
+      class="lyric-toggle-btn"
+      id="lyric-toggle-btn"
+      aria-expanded="true"
+      aria-label="Thu gọn hoặc mở góc lời chữ"
+    >
+      <span id="lyric-toggle-label">−</span>
+    </button>
+
+    <div class="lyric-card" id="lyric-card" title="Chạm để đổi câu tiếp theo">
+      <div class="lyric-text-wrap">
+        <p class="lyric-line" id="lyric-line"></p>
+        <span class="lyric-step tabular" id="lyric-step">01 / 05</span>
+      </div>
+
+      <!-- Ảnh chân dung trắng đen tách nền (tuỳ chọn, chưa có sẽ tự ẩn) -->
+      <img
+        src="assets/lyric-cutout.png"
+        alt=""
+        class="lyric-portrait"
+        id="lyric-portrait"
+        width="98"
+        height="120"
+        loading="lazy"
+      />
+    </div>
+  </aside>
 
   <!-- Chỉ dùng nhạc không bản quyền hoặc nhạc của chính bạn -->
   <audio id="bg-music" loop preload="none" src="assets/bgm.mp3"></audio>
