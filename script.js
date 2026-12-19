@@ -23,6 +23,35 @@ const CONFIG = {
   }
 };
 
+/* Câu thơ / trích dẫn tự đổi theo khung giờ Việt Nam */
+const TIME_QUOTES = {
+  morning: {
+    label: "Sáng sớm",
+    quote: "Sáng sớm pha ly nước ấm, mở nhẹ một ngày không vội."
+  },
+  afternoon: {
+    label: "Buổi chiều",
+    quote: "Chiều trôi chậm ngoài khung cửa, giữ nhịp làm việc vừa đủ."
+  },
+  evening: {
+    label: "Chạng vạng",
+    quote: "Phố lên đèn dần rồi, bật chút nhạc êm cho dịu mắt."
+  },
+  night: {
+    label: "Đêm muộn",
+    quote: "Đêm khuya mọi thứ lắng lại, giữ riêng một góc thật yên."
+  }
+};
+
+/* Câu chữ chạy trong thẻ đỏ rượu góc phải dưới */
+const LYRIC_LINES = [
+  "đi một đoạn đủ dài, mới biết thứ gì <em>nên giữ lại</em>",
+  "không cần nói quá nhiều, quan trọng vẫn là <em>chính mình</em>",
+  "đêm xuống phố thưa dần, giữ lại chút <em>yên tĩnh</em> riêng",
+  "vẫn làm việc lặng lẽ, và tính tiếp cho <em>đam mê</em>",
+  "nếu còn chung một nhịp, thì vẫn ở đây <em>đợi nhau</em>"
+];
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mqPortrait = window.matchMedia("(orientation: portrait)");
 
@@ -34,9 +63,10 @@ function lerp(start, end, factor) {
   return start + (end - start) * factor;
 }
 
-/* Trạng thái chung dùng cho Three.js + Nghiêng 3D + Cuộn */
+/* Trạng thái chung đồng bộ Three.js + Cuộn + Cảm biến nghiêng */
 const motionState = {
   scrollProgress: 0,
+  sectionStage: 0, // 0 = Hero, 1 = Liên kết, 2 = Thẻ xếp chồng
   pointerX: 0,
   pointerY: 0,
   gyroEnabled: false,
@@ -88,9 +118,9 @@ themeBtn.addEventListener("click", () => {
 });
 
 /* =========================================================
-   3. KHỐI HÌNH 3D TƯƠNG TÁC (THREE.JS NHẸ, TẢI BẤT ĐỒNG BỘ)
+   3. VẬT THỂ 3D ĐỔI HÌNH DÁNG THEO TỪNG PHẦN CUỘN (THREE.JS NHẸ)
 ========================================================= */
-async function initThreeObject() {
+async function initThreeMorphScene() {
   if (reducedMotion) return;
   const canvas = document.getElementById("three-canvas");
   if (!canvas) return;
@@ -111,40 +141,75 @@ async function initThreeObject() {
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 40);
     camera.position.set(0, 0, 6.4);
 
-    // Nhóm vật thể điêu khắc thơ mộng: Dải lụa xoắn + 2 vòng quỹ đạo mảnh + bụi sáng
-    const group = new THREE.Group();
-    scene.add(group);
+    const masterGroup = new THREE.Group();
+    scene.add(masterGroup);
 
-    const knotGeo = new THREE.TorusKnotGeometry(1.18, 0.25, 140, 26, 2, 3);
+    const isLightInit = currentTheme === "light";
+
+    // HÌNH 1 (HERO): Dải lụa xoắn mềm mại
+    const shapeHero = new THREE.Group();
     const knotMat = new THREE.MeshStandardMaterial({
-      color: currentTheme === "light" ? 0xb49589 : 0xd6b4a8,
+      color: isLightInit ? 0xb49589 : 0xd6b4a8,
       roughness: 0.34,
       metalness: 0.28,
       transparent: true,
-      opacity: currentTheme === "light" ? 0.34 : 0.42
+      opacity: isLightInit ? 0.32 : 0.44
     });
-    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
-    group.add(knotMesh);
+    const knotMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1.12, 0.23, 136, 24, 2, 3), knotMat);
+    shapeHero.add(knotMesh);
+    masterGroup.add(shapeHero);
 
-    const ringGeoA = new THREE.TorusGeometry(2.05, 0.008, 12, 110);
-    const ringMatA = new THREE.MeshBasicMaterial({
-      color: currentTheme === "light" ? 0x688078 : 0x9db5ae,
+    // HÌNH 2 (MẢNG LIÊN KẾT): Tinh thể đa diện + khung lưới mảnh
+    const shapeLinks = new THREE.Group();
+    const crystalMat = new THREE.MeshStandardMaterial({
+      color: isLightInit ? 0x688078 : 0x9db5ae,
+      roughness: 0.22,
+      metalness: 0.42,
+      flatShading: true,
       transparent: true,
-      opacity: 0.38
+      opacity: 0
     });
-    const ringA = new THREE.Mesh(ringGeoA, ringMatA);
-    ringA.rotation.set(Math.PI * 0.36, Math.PI * 0.14, 0);
-    group.add(ringA);
+    const crystalCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 0), crystalMat);
 
-    const ringGeoB = new THREE.TorusGeometry(2.35, 0.006, 10, 110);
-    const ringMatB = new THREE.MeshBasicMaterial({
-      color: currentTheme === "light" ? 0xa87d70 : 0xd6b4a8,
+    const crystalWireMat = new THREE.MeshBasicMaterial({
+      color: isLightInit ? 0xa87d70 : 0xf4efea,
+      wireframe: true,
       transparent: true,
-      opacity: 0.24
+      opacity: 0
     });
-    const ringB = new THREE.Mesh(ringGeoB, ringMatB);
-    ringB.rotation.set(-Math.PI * 0.28, Math.PI * 0.24, 0);
-    group.add(ringB);
+    const crystalShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.48, 0), crystalWireMat);
+    shapeLinks.add(crystalCore, crystalShell);
+    masterGroup.add(shapeLinks);
+
+    // HÌNH 3 (THẺ XẾP CHỒNG): Quả cầu trăng + vòng quỹ đạo đôi thanh mảnh
+    const shapeStack = new THREE.Group();
+    const moonMat = new THREE.MeshStandardMaterial({
+      color: isLightInit ? 0xb89688 : 0xdfd0c5,
+      roughness: 0.45,
+      metalness: 0.18,
+      transparent: true,
+      opacity: 0
+    });
+    const moonSphere = new THREE.Mesh(new THREE.SphereGeometry(0.66, 36, 36), moonMat);
+
+    const orbitMatA = new THREE.MeshBasicMaterial({
+      color: isLightInit ? 0x688078 : 0x9db5ae,
+      transparent: true,
+      opacity: 0
+    });
+    const orbitRingA = new THREE.Mesh(new THREE.TorusGeometry(1.68, 0.011, 12, 110), orbitMatA);
+    orbitRingA.rotation.set(Math.PI * 0.38, Math.PI * 0.12, 0);
+
+    const orbitMatB = new THREE.MeshBasicMaterial({
+      color: isLightInit ? 0xa87d70 : 0xd6b4a8,
+      transparent: true,
+      opacity: 0
+    });
+    const orbitRingB = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.008, 12, 110), orbitMatB);
+    orbitRingB.rotation.set(-Math.PI * 0.3, Math.PI * 0.25, 0);
+
+    shapeStack.add(moonSphere, orbitRingA, orbitRingB);
+    masterGroup.add(shapeStack);
 
     // 48 hạt bụi ánh trăng nhẹ
     const starCount = 48;
@@ -157,53 +222,57 @@ async function initThreeObject() {
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const starMat = new THREE.PointsMaterial({
-      color: currentTheme === "light" ? 0x6b675f : 0xf4efea,
+      color: isLightInit ? 0x6b675f : 0xf4efea,
       size: 0.036,
       transparent: true,
-      opacity: 0.48
+      opacity: isLightInit ? 0.34 : 0.48
     });
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Ánh sáng dịu kiểu hoàng hôn / trăng sương
-    const hemiLight = new THREE.HemisphereLight(0xf6f0ea, 0x1a1e24, 1.15);
-    scene.add(hemiLight);
-
+    // Ánh sáng dịu
+    scene.add(new THREE.HemisphereLight(0xf6f0ea, 0x1a1e24, 1.15));
     const keyLight = new THREE.DirectionalLight(0xffe9de, 1.35);
     keyLight.position.set(3.5, 4, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x9db5ae, 1.4, 14);
+    const rimLight = new THREE.PointLight(0x9db5ae, 1.35, 14);
     rimLight.position.set(-4, -2.5, 3);
     scene.add(rimLight);
 
+    let themeLightMode = isLightInit;
     onThemeUpdatedFor3D = (theme) => {
-      const isLight = theme === "light";
-      knotMat.color.setHex(isLight ? 0xb49589 : 0xd6b4a8);
-      knotMat.opacity = isLight ? 0.3 : 0.42;
-      ringMatA.color.setHex(isLight ? 0x688078 : 0x9db5ae);
-      ringMatB.color.setHex(isLight ? 0xa87d70 : 0xd6b4a8);
-      starMat.color.setHex(isLight ? 0x6b675f : 0xf4efea);
-      starMat.opacity = isLight ? 0.35 : 0.5;
+      themeLightMode = theme === "light";
+      knotMat.color.setHex(themeLightMode ? 0xb49589 : 0xd6b4a8);
+      crystalMat.color.setHex(themeLightMode ? 0x688078 : 0x9db5ae);
+      crystalWireMat.color.setHex(themeLightMode ? 0xa87d70 : 0xf4efea);
+      moonMat.color.setHex(themeLightMode ? 0xb89688 : 0xdfd0c5);
+      orbitMatA.color.setHex(themeLightMode ? 0x688078 : 0x9db5ae);
+      orbitMatB.color.setHex(themeLightMode ? 0xa87d70 : 0xd6b4a8);
+      starMat.color.setHex(themeLightMode ? 0x6b675f : 0xf4efea);
+      starMat.opacity = themeLightMode ? 0.34 : 0.48;
     };
 
-    function layout3DPosition() {
+    let basePosX = 1.6;
+    let baseScale = 1.0;
+
+    function layout3D() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
 
-      // Đặt lệch nhẹ sang phải trên màn hình rộng, cân giữa dịu trên điện thoại
       const isWide = w >= 860;
-      group.position.x = isWide ? 1.65 : 0.35;
-      group.scale.setScalar(isWide ? 1.05 : 0.78);
+      basePosX = isWide ? 1.65 : 0.32;
+      baseScale = isWide ? 1.04 : 0.78;
     }
-    layout3DPosition();
-    window.addEventListener("resize", layout3DPosition, { passive: true });
+    layout3D();
+    window.addEventListener("resize", layout3D, { passive: true });
 
     let smoothRotX = 0;
     let smoothRotY = 0;
+    let smoothStage = 0;
     let lastTime = performance.now();
 
     function renderLoop(now) {
@@ -218,28 +287,68 @@ async function initThreeObject() {
 
       smoothRotX = lerp(smoothRotX, inputY * 0.45, 0.06);
       smoothRotY = lerp(smoothRotY, inputX * 0.55, 0.06);
+      smoothStage = lerp(smoothStage, motionState.sectionStage, 0.075);
 
-      // Xoay chậm tự nhiên + xoay theo tiến độ cuộn trang
-      knotMesh.rotation.x += dt * 0.14;
-      knotMesh.rotation.y += dt * 0.19;
-      ringA.rotation.z += dt * 0.08;
-      ringB.rotation.z -= dt * 0.06;
+      // Trọng số chuyển hình mượt giữa 3 phần (0 -> 1 -> 2)
+      const w0 = clamp(1 - smoothStage, 0, 1);
+      const w1 = clamp(1 - Math.abs(smoothStage - 1), 0, 1);
+      const w2 = clamp(smoothStage - 1, 0, 1);
 
-      group.rotation.x = smoothRotX + motionState.scrollProgress * 1.15;
-      group.rotation.y = smoothRotY + motionState.scrollProgress * 1.65;
-      group.position.y = 0.2 - motionState.scrollProgress * 0.85 + Math.sin(now * 0.0008) * 0.12;
+      const opacityFactor = themeLightMode ? 0.75 : 1;
 
-      stars.rotation.y += dt * 0.025;
-      stars.position.y = motionState.scrollProgress * 0.7;
+      // Hình 1: Dải lụa xoắn
+      shapeHero.visible = w0 > 0.015;
+      if (shapeHero.visible) {
+        shapeHero.scale.setScalar(0.55 + w0 * 0.45);
+        knotMat.opacity = w0 * 0.44 * opacityFactor;
+        knotMesh.rotation.x += dt * 0.14;
+        knotMesh.rotation.y += dt * 0.19;
+      }
+
+      // Hình 2: Tinh thể cắt mặt
+      shapeLinks.visible = w1 > 0.015;
+      if (shapeLinks.visible) {
+        shapeLinks.scale.setScalar(0.55 + w1 * 0.45);
+        crystalMat.opacity = w1 * 0.34 * opacityFactor;
+        crystalWireMat.opacity = w1 * 0.24 * opacityFactor;
+        crystalCore.rotation.y += dt * 0.22;
+        crystalCore.rotation.x += dt * 0.1;
+        crystalShell.rotation.y -= dt * 0.12;
+      }
+
+      // Hình 3: Quỹ đạo vòng trăng (dịu hơn để dễ đọc thẻ xếp chồng)
+      shapeStack.visible = w2 > 0.015;
+      if (shapeStack.visible) {
+        shapeStack.scale.setScalar(0.6 + w2 * 0.4);
+        moonMat.opacity = w2 * 0.28 * opacityFactor;
+        orbitMatA.opacity = w2 * 0.36 * opacityFactor;
+        orbitMatB.opacity = w2 * 0.24 * opacityFactor;
+        orbitRingA.rotation.z += dt * 0.11;
+        orbitRingB.rotation.z -= dt * 0.08;
+      }
+
+      // Vị trí lệch nhẹ theo phần đang đọc (phải -> trái -> giữa phải)
+      const stageShiftX = smoothStage <= 1
+        ? lerp(basePosX, -basePosX * 0.65, smoothStage)
+        : lerp(-basePosX * 0.65, basePosX * 0.8, smoothStage - 1);
+
+      masterGroup.position.x = stageShiftX;
+      masterGroup.position.y = 0.16 - motionState.scrollProgress * 0.45 + Math.sin(now * 0.00085) * 0.11;
+      masterGroup.scale.setScalar(baseScale);
+      masterGroup.rotation.x = smoothRotX + motionState.scrollProgress * 0.9;
+      masterGroup.rotation.y = smoothRotY + motionState.scrollProgress * 1.35;
+
+      stars.rotation.y += dt * 0.024;
+      stars.position.y = motionState.scrollProgress * 0.65;
 
       renderer.render(scene, camera);
     }
     requestAnimationFrame(renderLoop);
   } catch {
-    // Nếu mạng chặn CDN hoặc thiết bị không hỗ trợ WebGL, giữ nguyên nền sương mờ
+    // Dự phòng nếu WebGL không sẵn sàng: giữ nền sương mờ
   }
 }
-initThreeObject();
+initThreeMorphScene();
 
 /* =========================================================
    4. CẢM BIẾN NGHIÊNG ĐIỆN THOẠI (NÚT GỌN TRÊN HEADER)
@@ -314,11 +423,10 @@ tiltBtn.addEventListener("click", async () => {
   }
 
   if (typeof DeviceOrientationEvent === "undefined") {
-    showToast("Thiết bị này không có cảm biến nghiêng, vẫn hỗ trợ rê chuột 3D");
+    showToast("Thiết bị không có cảm biến nghiêng, vẫn hỗ trợ rê chuột 3D");
     return;
   }
 
-  // iPhone (iOS 13+) cần xin quyền ngay trong cú chạm nút trên HTTPS
   if (typeof DeviceOrientationEvent.requestPermission === "function") {
     try {
       const state = await DeviceOrientationEvent.requestPermission();
@@ -335,7 +443,6 @@ tiltBtn.addEventListener("click", async () => {
       showToast("Cảm biến nghiêng trên iPhone cần mở qua link HTTPS");
     }
   } else {
-    // Android và trình duyệt không cần hộp thoại xin quyền
     recalibrateGyro();
     window.addEventListener("deviceorientation", handleDeviceOrientation, true);
     localStorage.setItem("rio_gyro_pref", "on");
@@ -344,7 +451,6 @@ tiltBtn.addEventListener("click", async () => {
   }
 });
 
-// Tự bật lại cho Android nếu lần trước người dùng đã chọn bật
 if (
   !reducedMotion &&
   localStorage.getItem("rio_gyro_pref") === "on" &&
@@ -356,7 +462,6 @@ if (
   updateTiltButtonUi(true);
 }
 
-// Vòng lặp đồng bộ nghiêng mượt từ cảm biến cho khung video Hero
 let heroRx = 0;
 let heroRy = 0;
 function syncGyroToHero() {
@@ -372,7 +477,6 @@ function syncGyroToHero() {
 }
 if (!reducedMotion) requestAnimationFrame(syncGyroToHero);
 
-// Lưu tọa độ chuột nhẹ cho vật thể 3D
 window.addEventListener("pointermove", (e) => {
   if (reducedMotion) return;
   motionState.pointerX = clamp((e.clientX / window.innerWidth) * 2 - 1, -1, 1);
@@ -495,17 +599,32 @@ vidMuteBtn.addEventListener("click", () => {
 });
 
 /* =========================================================
-   6. BỘ MÁY CUỘN 3D + THẺ XẾP CHỒNG DÍNH MÀN HÌNH (STICKY STACK)
+   6. BỘ MÁY CUỘN 3D + ĐỔI DÁNG VẬT THỂ + THẺ XẾP CHỒNG DÍNH
 ========================================================= */
 const scrollProgressBar = document.getElementById("scroll-progress");
 const heroMediaWrap = document.querySelector('[data-scroll-hero="media"]');
 const heroTextWrap = document.querySelector('[data-scroll-hero="text"]');
 const unfoldEl = document.querySelector("[data-scroll-unfold]");
+const linksSection = document.getElementById("links-section");
+const stackSection = document.getElementById("stack-section");
+const shapeIndicator = document.getElementById("shape-indicator");
 const stackCards = Array.from(document.querySelectorAll("[data-stack-card]"));
 
 let targetScrollY = window.scrollY;
 let smoothScrollY = window.scrollY;
 let rafScrollId = null;
+
+function computeSectionStage(vh) {
+  if (!linksSection || !stackSection) return motionState.scrollProgress * 2;
+  const linksTop = linksSection.getBoundingClientRect().top;
+  const stackTop = stackSection.getBoundingClientRect().top;
+
+  // Đoạn 0 -> 1 khi phần Liên kết tiến vào giữa màn hình
+  const toLinks = clamp((vh * 0.85 - linksTop) / (vh * 0.55), 0, 1);
+  // Đoạn 1 -> 2 khi phần Đang làm tiến vào giữa màn hình
+  const toStack = clamp((vh * 0.82 - stackTop) / (vh * 0.55), 0, 1);
+  return toLinks + toStack;
+}
 
 function updateScroll3D() {
   if (reducedMotion) return;
@@ -514,12 +633,22 @@ function updateScroll3D() {
   const vh = window.innerHeight || 800;
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
   motionState.scrollProgress = clamp(smoothScrollY / maxScroll, 0, 1);
+  motionState.sectionStage = computeSectionStage(vh);
+
+  if (shapeIndicator) {
+    if (motionState.sectionStage < 0.5) {
+      shapeIndicator.textContent = "01 / Dải lụa";
+    } else if (motionState.sectionStage < 1.5) {
+      shapeIndicator.textContent = "02 / Tinh thể";
+    } else {
+      shapeIndicator.textContent = "03 / Quỹ đạo";
+    }
+  }
 
   if (scrollProgressBar) {
     scrollProgressBar.style.transform = `scaleX(${motionState.scrollProgress.toFixed(4)})`;
   }
 
-  // Hero lùi dịu nhẹ vào chiều sâu khi cuộn qua đầu trang
   const heroRatio = clamp(smoothScrollY / (vh * 0.9), 0, 1);
   if (heroMediaWrap) {
     heroMediaWrap.style.transform = `perspective(1100px) translate3d(0, ${(heroRatio * -20).toFixed(2)}px, 0) rotateX(${(heroRatio * 5.5).toFixed(2)}deg) scale(${(1 - heroRatio * 0.035).toFixed(4)})`;
@@ -529,7 +658,6 @@ function updateScroll3D() {
     heroTextWrap.style.opacity = (1 - heroRatio * 0.22).toFixed(3);
   }
 
-  // Mảng đảo sắc Liên kết mở phẳng 3D khi tiến vào màn hình
   if (unfoldEl) {
     const rect = unfoldEl.getBoundingClientRect();
     const enter = clamp((vh - rect.top) / (vh * 0.62), 0, 1);
@@ -537,7 +665,6 @@ function updateScroll3D() {
     unfoldEl.style.transform = `perspective(1200px) translate3d(0, ${((1 - eased) * 28).toFixed(2)}px, 0) rotateX(${((1 - eased) * 11).toFixed(2)}deg) scale(${(0.965 + eased * 0.035).toFixed(4)})`;
   }
 
-  // Thẻ xếp chồng 3D dính màn hình: thẻ sau trồi lên làm thẻ trước thu nhỏ và lùi sâu nhẹ
   stackCards.forEach((card, i) => {
     const nextCard = stackCards[i + 1];
     if (!nextCard) {
@@ -579,7 +706,7 @@ window.addEventListener("resize", triggerScrollFrame, { passive: true });
 if (!reducedMotion) triggerScrollFrame();
 
 /* =========================================================
-   7. TƯƠNG TÁC NGHIÊNG 3D THEO CHUỘT / CHẠM CHO KHUNG VIDEO & LIÊN KẾT
+   7. NGHIÊNG 3D THEO CHUỘT / CHẠM CHO KHUNG VIDEO & LIÊN KẾT
 ========================================================= */
 if (!reducedMotion) {
   document.querySelectorAll(".tilt-surface").forEach((card) => {
@@ -670,8 +797,43 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* =========================================================
-   9. ĐẾM LƯỢT GHÉ THEO IP (MỐC 8.203), ĐỒNG HỒ & TIỆN ÍCH
+   9. ĐỒNG HỒ GIỜ VN, CÂU THƠ THEO GIỜ & ĐẾM LƯỢT GHÉ THEO IP
 ========================================================= */
+function updateClockAndPoeticQuote() {
+  const now = new Date();
+  const timeText = now.toLocaleTimeString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  document.getElementById("live-clock").textContent = timeText;
+
+  const hourVN = Number(
+    now.toLocaleTimeString("en-GB", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      hour12: false,
+      hour: "2-digit"
+    })
+  );
+
+  let slot = TIME_QUOTES.night;
+  if (hourVN >= 5 && hourVN < 11) {
+    slot = TIME_QUOTES.morning;
+  } else if (hourVN >= 11 && hourVN < 17) {
+    slot = TIME_QUOTES.afternoon;
+  } else if (hourVN >= 17 && hourVN < 22) {
+    slot = TIME_QUOTES.evening;
+  }
+
+  const slotTagEl = document.getElementById("time-slot-tag");
+  const noteEl = document.getElementById("poetic-time-note");
+  if (slotTagEl) slotTagEl.textContent = `${slot.label} / ${timeText}`;
+  if (noteEl) noteEl.textContent = slot.quote;
+}
+updateClockAndPoeticQuote();
+setInterval(updateClockAndPoeticQuote, 30000);
+
 async function initViewCounter() {
   const counterEl = document.getElementById("view-counter");
   let ip = "unknown";
@@ -715,18 +877,9 @@ async function initViewCounter() {
 }
 initViewCounter();
 
-function updateClock() {
-  const now = new Date();
-  document.getElementById("live-clock").textContent = now.toLocaleTimeString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    hour12: false,
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
-updateClock();
-setInterval(updateClock, 10000);
-
+/* =========================================================
+   10. REVEAL NHẸ, SAO CHÉP, CHIA SẺ & THẺ LỜI CHỮ ĐỎ RƯỢU
+========================================================= */
 const reveals = document.querySelectorAll(".reveal-soft");
 if ("IntersectionObserver" in window && !reducedMotion) {
   const io = new IntersectionObserver((entries) => {
@@ -775,3 +928,78 @@ document.getElementById("share-btn").addEventListener("click", async () => {
     showToast(url);
   }
 });
+
+(function initLyricWidget() {
+  const widget = document.getElementById("lyric-widget");
+  const card = document.getElementById("lyric-card");
+  const lineEl = document.getElementById("lyric-line");
+  const stepEl = document.getElementById("lyric-step");
+  const toggleBtn = document.getElementById("lyric-toggle-btn");
+  const toggleLabel = document.getElementById("lyric-toggle-label");
+  const portraitEl = document.getElementById("lyric-portrait");
+
+  if (!widget || !card || !lineEl) return;
+
+  if (portraitEl) {
+    portraitEl.addEventListener("error", () => {
+      portraitEl.hidden = true;
+      card.classList.add("no-portrait");
+    });
+  }
+
+  let idx = 0;
+  let timer = null;
+
+  function renderLine(nextIndex, animate = true) {
+    idx = (nextIndex + LYRIC_LINES.length) % LYRIC_LINES.length;
+    const total = String(LYRIC_LINES.length).padStart(2, "0");
+    const current = String(idx + 1).padStart(2, "0");
+
+    if (!animate || reducedMotion) {
+      lineEl.innerHTML = LYRIC_LINES[idx];
+      if (stepEl) stepEl.textContent = `${current} / ${total}`;
+      return;
+    }
+
+    lineEl.classList.add("is-fading");
+    setTimeout(() => {
+      lineEl.innerHTML = LYRIC_LINES[idx];
+      if (stepEl) stepEl.textContent = `${current} / ${total}`;
+      lineEl.classList.remove("is-fading");
+    }, 320);
+  }
+
+  function startCycle() {
+    clearInterval(timer);
+    if (reducedMotion) return;
+    timer = setInterval(() => {
+      if (!document.hidden && !widget.classList.contains("is-collapsed")) {
+        renderLine(idx + 1, true);
+      }
+    }, 3600);
+  }
+
+  function setCollapsed(collapsed) {
+    widget.classList.toggle("is-collapsed", collapsed);
+    toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+    toggleLabel.textContent = collapsed ? "Lời chữ" : "−";
+    localStorage.setItem("rio_lyric_collapsed", collapsed ? "1" : "0");
+  }
+
+  renderLine(0, false);
+  startCycle();
+
+  if (localStorage.getItem("rio_lyric_collapsed") === "1") {
+    setCollapsed(true);
+  }
+
+  card.addEventListener("click", () => {
+    renderLine(idx + 1, true);
+    startCycle();
+  });
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setCollapsed(!widget.classList.contains("is-collapsed"));
+  });
+})();
