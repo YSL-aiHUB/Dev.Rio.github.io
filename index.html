@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Rio (@Rioysl)</title>
   <meta name="description" content="Trang cá nhân của Rio (@Rioysl). Quản lý nhóm Telegram và chia sẻ các dự án web nhỏ." />
-  <meta name="theme-color" content="#10100E" id="meta-theme" />
+  <meta name="theme-color" content="#0F1115" id="meta-theme" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rio" />
@@ -20,7 +20,7 @@
   <meta property="og:type" content="website" />
 
   <!-- Favicon SVG tối giản -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2310100E'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-size='32' fill='%23F2EEE6' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F1115'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-size='32' fill='%23F4EFEA' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
 
   <!-- Google Fonts: Newsreader + Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,37 +30,57 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Thanh tiến độ cuộn siêu mảnh -->
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail-fill" id="scroll-progress"></div>
+  </div>
+
+  <!-- Khối vật thể 3D tương tác (Three.js nhẹ) + lớp sương mờ dịu mắt -->
+  <div class="dream-stage" aria-hidden="true">
+    <div class="mist-glow mist-one"></div>
+    <div class="mist-glow mist-two"></div>
+    <canvas id="three-canvas"></canvas>
+  </div>
+
   <div class="page-shell" id="page-shell">
-    <!-- HEADER -->
+    <!-- HEADER GỌN: NHẠC + NGHIÊNG 3D + SÁNG/TỐI -->
     <header class="site-header">
       <a href="#top" class="brand-mark">
         <span class="brand-name">Rio</span>
         <span class="brand-handle">@Rioysl</span>
       </a>
 
-      <div class="header-actions">
+      <nav class="header-actions" aria-label="Tuỳ chỉnh giao diện">
+        <button type="button" class="quiet-btn" id="tilt-btn" aria-pressed="false" aria-label="Bật hoặc tắt cảm biến nghiêng 3D">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a14 14 0 0 1 0 18M3 12h18"></path>
+          </svg>
+          <span id="tilt-label">Nghiêng</span>
+        </button>
+
         <button type="button" class="quiet-btn" id="music-btn" aria-pressed="false" aria-label="Bật hoặc tắt nhạc nền">
-          <svg id="music-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="music-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="6 4 20 12 6 20 6 4"></polygon>
           </svg>
           <span id="music-label">Nhạc</span>
         </button>
 
         <button type="button" class="quiet-btn" id="theme-btn" aria-label="Đổi nền sáng tối">
-          <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <span id="theme-label">Giấy sáng</span>
+          <span id="theme-label">Sương sớm</span>
         </button>
-      </div>
+      </nav>
     </header>
 
     <main id="top">
-      <!-- HERO + MEDIA HAI HƯỚNG (DỌC / NGANG) -->
-      <section class="editorial-layout">
-        <div class="hero-copy reveal">
-          <div class="eyebrow-row">
+      <!-- HERO + KHUNG MEDIA 3D HAI HƯỚNG (DỌC / NGANG) -->
+      <section class="editorial-layout" id="hero-section">
+        <div class="hero-copy" data-scroll-hero="text">
+          <div class="eyebrow-row reveal-soft">
             <span><span class="live-dot" aria-hidden="true"></span>Đang hoạt động</span>
             <span>/</span>
             <span class="tabular" id="view-counter">8.203 lượt ghé</span>
@@ -69,14 +89,16 @@
           </div>
 
           <h1 class="hero-title">
-            Mình là <em>Rio</em>, làm web gọn và giữ nhịp cộng đồng.
+            <span class="line-mask"><span class="line-inner" style="--stagger: 0">Mình là <em>Rio</em>,</span></span>
+            <span class="line-mask"><span class="line-inner" style="--stagger: 1">giữ một góc nhỏ</span></span>
+            <span class="line-mask"><span class="line-inner" style="--stagger: 2">êm và đủ gọn.</span></span>
           </h1>
 
-          <p class="hero-bio">
-            Trang nhỏ để bạn tìm đúng chỗ liên hệ của mình (@Rioysl). Mình quản lý nhóm Telegram riêng, thi thoảng dựng vài trang profile nhẹ và quay clip ngắn đăng lên TikTok.
+          <p class="hero-bio reveal-soft" style="--delay: 0.14s">
+            Chỗ để bạn tìm đúng liên hệ của mình (@Rioysl). Mình quản lý nhóm Telegram riêng, thi thoảng dựng vài trang web tĩnh nhẹ và cắt những đoạn clip ngắn đăng lên TikTok.
           </p>
 
-          <div class="hero-cta-row">
+          <div class="hero-cta-row reveal-soft" style="--delay: 0.22s">
             <a
               href="https://t.me/+AkHzMcYfN2VhYTVl"
               target="_blank"
@@ -84,7 +106,7 @@
               class="primary-cta"
             >
               <span>Vào nhóm Telegram</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 17L17 7M9 7h8v8"></path>
               </svg>
             </a>
@@ -95,37 +117,46 @@
           </div>
         </div>
 
-        <!-- KHUNG VIDEO / ẢNH TỰ ĐỔI THEO HƯỚNG MÀN HÌNH -->
-        <div class="media-column reveal">
-          <div class="media-frame">
-            <video
-              id="hero-video"
-              class="media-asset media-video"
-              autoplay
-              muted
-              loop
-              playsinline
-              webkit-playsinline
-              preload="metadata"
-            ></video>
+        <!-- KHUNG VIDEO / ẢNH 3D PHẢN HỒI THEO NGHIÊNG & CHẠM -->
+        <div class="media-column reveal-soft" style="--delay: 0.12s" data-scroll-hero="media">
+          <div class="media-stage-3d">
+            <div class="media-frame tilt-surface" id="hero-tilt-card" data-tilt-max="8">
+              <video
+                id="hero-video"
+                class="media-asset media-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+              ></video>
 
-            <img
-              id="hero-poster"
-              class="media-asset media-poster"
-              src="assets/poster-portrait.jpg"
-              alt="Ảnh xem trước của Rio"
-              width="800"
-              height="1000"
-              referrerpolicy="no-referrer"
-            />
+              <img
+                id="hero-poster"
+                class="media-asset media-poster"
+                src="assets/poster-portrait.jpg"
+                alt="Ảnh xem trước của Rio"
+                width="800"
+                height="1000"
+                referrerpolicy="no-referrer"
+              />
 
-            <button type="button" class="media-play-fallback" id="video-play-fallback" hidden>
-              Chạm để phát video
-            </button>
+              <div class="specular-sheen" aria-hidden="true"></div>
+
+              <div class="depth-tag" aria-hidden="true">
+                <span>Rio, 2026</span>
+                <span id="depth-ratio">4:5</span>
+              </div>
+
+              <button type="button" class="media-play-fallback" id="video-play-fallback" hidden>
+                Chạm để phát video
+              </button>
+            </div>
           </div>
 
           <div class="media-caption-bar">
-            <span>Rio, lưu trữ 2026</span>
+            <span>Lướt tay hoặc bật Nghiêng để cảm nhận chiều sâu</span>
             <div class="caption-controls">
               <button type="button" class="caption-link" id="vid-toggle-btn" hidden>Tạm dừng</button>
               <button type="button" class="caption-link" id="vid-mute-btn" hidden>Bật tiếng</button>
@@ -135,7 +166,7 @@
       </section>
 
       <!-- MẢNG ĐẢO SẮC BÙ ĐẮP XEN KẼ: LIÊN KẾT CHÍNH THỨC -->
-      <section class="contrast-band reveal" aria-labelledby="links-heading">
+      <section class="contrast-band" aria-labelledby="links-heading" data-scroll-unfold>
         <div class="band-header">
           <h2 class="section-title" id="links-heading">Liên kết</h2>
           <span class="band-note">Chỉ dùng đúng hai kênh bên dưới</span>
@@ -146,69 +177,94 @@
             href="https://t.me/+AkHzMcYfN2VhYTVl"
             target="_blank"
             rel="noopener noreferrer"
-            class="channel-item"
+            class="channel-item tilt-surface"
+            data-tilt-max="6"
           >
-            <div class="channel-left">
+            <div class="specular-sheen" aria-hidden="true"></div>
+            <div class="channel-left z-lift">
               <span class="channel-index">01</span>
               <div class="channel-meta">
                 <span class="channel-name">Nhóm Telegram của Rio</span>
                 <span class="channel-desc">Cập nhật tin mới và trao đổi trực tiếp cùng @Rioysl</span>
               </div>
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="z-lift channel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17L17 7M9 7h8v8"></path>
             </svg>
           </a>
 
           <a
-            href="https://www.tiktok.com/@rio004397?_r=1&_t=ZS-9CL449Qcd4a"
+            href="https://www.tiktok.com/@vevewhefsxw_alo?_r=1&_t=ZS-9CKgkCYcv0q"
             target="_blank"
             rel="noopener noreferrer"
-            class="channel-item"
+            class="channel-item tilt-surface"
+            data-tilt-max="6"
           >
-            <div class="channel-left">
+            <div class="specular-sheen" aria-hidden="true"></div>
+            <div class="channel-left z-lift">
               <span class="channel-index">02</span>
               <div class="channel-meta">
                 <span class="channel-name">Kênh TikTok</span>
-                <span class="channel-desc">@rio004397</span>
+                <span class="channel-desc">@vevewhefsxw_alo</span>
               </div>
             </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="z-lift channel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 17L17 7M9 7h8v8"></path>
             </svg>
           </a>
         </div>
       </section>
 
-      <!-- MỤC ĐANG LÀM (BỐ CỤC CỘT LỆCH) -->
-      <section class="notes-section reveal" aria-labelledby="about-heading">
-        <div class="notes-lead">
+      <!-- THẺ XẾP CHỒNG 3D DÍNH MÀN HÌNH (STICKY STACKED CARDS) -->
+      <section class="stacked-section" aria-labelledby="about-heading">
+        <div class="stacked-lead reveal-soft">
           <h2 class="section-title" id="about-heading">Đang làm</h2>
-          <p>Vài thứ mình dành thời gian gần đây, giữ mọi thứ đủ gọn để mở nhanh trên điện thoại.</p>
+          <p>Ba mảng việc nhỏ mình vẫn duy trì đều đặn. Kéo chậm xuống để xem từng tấm thẻ xếp lớp lên nhau.</p>
+          <span class="poetic-note">Lưu giữ năm 2026</span>
         </div>
 
-        <div class="notes-rows">
-          <article class="note-row">
-            <span class="note-num">01</span>
-            <div class="note-content">
-              <h3>Quản lý nhóm Telegram</h3>
-              <p>Giữ nhóm gọn gàng, chia sẻ link và tài nguyên sạch mỗi khi có cập nhật mới. Mọi trao đổi riêng cứ nhắn thẳng qua @Rioysl.</p>
+        <div class="stack-cards" id="stack-cards">
+          <article class="stack-card" style="--card-i: 0" data-stack-card>
+            <div class="stack-card-top">
+              <span class="stack-num">01</span>
+              <span class="stack-tag">Cộng đồng</span>
             </div>
+            <h3 class="stack-title">Giữ nhịp nhóm Telegram</h3>
+            <p class="stack-desc">
+              Duy trì không gian trao đổi gọn gàng, chia sẻ các link sạch và bản cập nhật mới mà không làm loãng tin nhắn. Nếu cần nhắn riêng, bạn chỉ cần gọi đúng tài khoản @Rioysl.
+            </p>
+            <div class="stack-foot">Hoạt động hàng ngày</div>
           </article>
 
-          <article class="note-row">
-            <span class="note-num">02</span>
-            <div class="note-content">
-              <h3>Dựng video ngắn và trang cá nhân</h3>
-              <p>Làm intro 3D, clip ngắn cho TikTok và mấy trang profile tĩnh đặt trên GitHub Pages, ưu tiên nhẹ và dễ đọc ở cả màn hình dọc lẫn ngang.</p>
+          <article class="stack-card stack-card-alt" style="--card-i: 1" data-stack-card>
+            <div class="stack-card-top">
+              <span class="stack-num">02</span>
+              <span class="stack-tag">Hình ảnh</span>
             </div>
+            <h3 class="stack-title">Dựng clip ngắn và intro 3D</h3>
+            <p class="stack-desc">
+              Cắt ghép video dọc cho TikTok (@vevewhefsxw_alo) và tự thử nghiệm các đoạn mở màn chuyển động nhẹ, chú trọng ánh sáng dịu và nhịp cắt vừa mắt thay vì nhồi quá nhiều hiệu ứng.
+            </p>
+            <div class="stack-foot">Video dọc 9:16 và ngang 16:9</div>
+          </article>
+
+          <article class="stack-card stack-card-accent" style="--card-i: 2" data-stack-card>
+            <div class="stack-card-top">
+              <span class="stack-num">03</span>
+              <span class="stack-tag">Giao diện web</span>
+            </div>
+            <h3 class="stack-title">Thiết kế trang cá nhân tĩnh</h3>
+            <p class="stack-desc">
+              Tự tay chỉnh từng trang profile đặt trên GitHub Pages, cân chỉnh khoảng trắng, độ nghiêng 3D và chế độ sáng tối để khi mở trên điện thoại vẫn êm và nhanh.
+            </p>
+            <div class="stack-foot">HTML, CSS, JS thuần và Three.js nhẹ</div>
           </article>
         </div>
       </section>
     </main>
 
     <!-- FOOTER -->
-    <footer class="site-footer">
+    <footer class="site-footer reveal-soft">
       <span>2026, Rio (@Rioysl)</span>
       <div class="footer-meta">
         <button type="button" class="caption-link" id="share-btn">Chia sẻ trang</button>
