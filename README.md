@@ -2,9 +2,56 @@
 
 Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS và JavaScript. Thiết kế theo hướng tạp chí tối giản, kết hợp hai tông **Đêm ấm** (`#10100E`) và **Giấy sáng** (`#F5F2EB`) bù đắp xen kẽ nhau.
 
-**Xem trực tiếp:** [🚀 Mở trang web](https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal)
+<div align="center">
 
-[![Preview](assets/preview.jpg)](https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal)
+  <!-- Nút chính: nổi bật ngay đầu trang -->
+  <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-XEM_TRUC_TIEP-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Xem trực tiếp" />
+  </a>
+
+  <br />
+
+  <!-- Thanh điều hướng nhanh (dễ mở rộng thêm Docs/Changelog cho repo lớn) -->
+  <sub>
+    <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal"><strong>Mở #mini-terminal</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/ysl-aihub/Dev.Rio.github.io">Mã nguồn</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/issues">Báo lỗi / Góp ý</a>
+  </sub>
+
+  <br />
+  <br />
+
+  <!-- Badge động: tự động cập nhật, không cần sửa tay -->
+  <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/stargazers">
+    <img src="https://img.shields.io/github/stars/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/commits">
+    <img src="https://img.shields.io/github/last-commit/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="Last Commit" />
+  </a>
+  <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/issues">
+    <img src="https://img.shields.io/github/issues/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="Open Issues" />
+  </a>
+  <!-- Bỏ comment nếu repo đã có file LICENSE (đổi "main" thành tên nhánh mặc định nếu khác) -->
+  <!--
+  <a href="https://github.com/ysl-aihub/Dev.Rio.github.io/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/ysl-aihub/Dev.Rio.github.io?style=flat-square" alt="License" />
+  </a>
+  -->
+
+  <br />
+  <br />
+
+  <!-- Ảnh preview: width="900" gọn trên màn hình lớn, tự co lại trên điện thoại -->
+  <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal">
+    <img src="assets/preview.jpg" alt="Preview giao diện web" width="900" />
+  </a>
+
+  <br />
+  <sub><i>👆 Nhấn vào nút hoặc ảnh để trải nghiệm trực tiếp</i></sub>
+
+</div>
 
 ## Build và triển khai bản bảo vệ
 
