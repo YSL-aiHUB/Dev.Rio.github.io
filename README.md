@@ -2,8 +2,22 @@
 
 Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS và JavaScript. Thiết kế theo hướng tạp chí tối giản, kết hợp hai tông **Đêm ấm** (`#10100E`) và **Giấy sáng** (`#F5F2EB`) bù đắp xen kẽ nhau.
 
-**Xem trực tiếp:** [ở đây](https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal)
-[preview](assets/preview.jpg)
+<div align="center">
+
+  <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-XEM_TRUC_TIEP-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Xem trực tiếp" />
+  </a>
+
+  <br />
+  <br />
+
+  <a href="https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal">
+    <img src="assets/preview.jpg" alt="Preview giao diện web" width="85%" />
+  </a>
+
+  <p><i>👆 Nhấn vào nút hoặc ảnh để trải nghiệm trực tiếp</i></p>
+
+</div>
 
 ## Build và triển khai bản bảo vệ
 
