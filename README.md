@@ -4,6 +4,26 @@ Trang cá nhân tĩnh chạy trên GitHub Pages, viết thuần bằng HTML, CSS
 
 **Xem trực tiếp:** [ở đây](https://ysl-aihub.github.io/Dev.Rio.github.io/#mini-terminal)
 
+## Build và triển khai bản bảo vệ
+
+Mã nguồn trong `index.html`, `style.css` và `script.js` vẫn được giữ nguyên, dễ đọc để chỉnh sửa. Lệnh build tạo `dist/` riêng: HTML/CSS được thu gọn, JavaScript được thu gọn và obfuscate ở mức vừa phải, còn toàn bộ `assets/` và cấu hình PWA được giữ nguyên byte-for-byte.
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+GitHub Actions chạy build và kiểm tra cho Pull Request và push lên `main`. Để đưa artifact đã build lên GitHub Pages:
+
+1. Sau khi rà soát và merge Pull Request, vào **Settings → Pages** và chọn **GitHub Actions** làm nguồn triển khai.
+2. Vào **Actions → Build and deploy protected site → Run workflow**, chọn nhánh `main` và chạy workflow. Job triển khai chỉ chạy khi được gọi thủ công trên `main`; push và Pull Request khác chỉ build, kiểm tra và tải artifact lên.
+
+Cho đến khi đổi nguồn Pages và chạy workflow thủ công, website đang triển khai từ `main`/`/` tiếp tục hoạt động theo cách cũ.
+
+Quy trình không yêu cầu API key. IP counter gọi các dịch vụ công khai từ trình duyệt; namespace/key đếm lượt ở frontend không phải bí mật và không nên dùng để bảo vệ dữ liệu hay quyền truy cập. Không đặt private key, credential thanh toán hoặc secret server-side trong mã nguồn, build artifact hay biến frontend.
+
+Obfuscation chỉ tăng công sức đọc mã, không thể ngăn sao chép hoặc trích xuất logic chạy trên trình duyệt. Nếu sau này cần cấp phép sản phẩm, giữ mã và khóa ký ở backend: máy chủ xác thực tài khoản/đơn hàng, cấp token quyền sử dụng ngắn hạn có chữ ký, giới hạn tần suất và thu hồi quyền khi cần. Frontend gửi token đến API; khóa riêng chỉ nằm ở máy chủ, trong khi mã quan trọng/tài nguyên được bảo vệ phải được phục vụ hoặc xác thực server-side. Không dựa vào kiểm tra cấp phép phía client làm ranh giới bảo mật.
+
 ## Điểm chính
 
 - **Hai chế độ Đêm ấm / Giấy sáng:** Tự nhận theo giao diện hệ thống và lưu lại lựa chọn của người xem, đi kèm mảng liên kết đảo sắc để dễ đọc.
@@ -20,6 +40,9 @@ RioProfile/
 ├── style.css                # Biến màu sáng/tối, lưới dọc/ngang và chuyển cảnh
 ├── script.js                # Đổi theme, video hai hướng, nhạc nền và đếm lượt ghé
 ├── manifest.json            # Cấu hình PWA thêm ra màn hình chính
+├── scripts/                 # Build và kiểm tra artifact đã minify/obfuscate
+├── .github/workflows/       # Kiểm thử Pull Request và xuất bản GitHub Pages
+├── dist/                    # Artifact sinh ra; không chỉnh sửa thủ công
 ├── README.md                # Tài liệu giới thiệu dự án
 └── assets/
     ├── hero-portrait.mp4    # Video dọc (H.264 + AAC, nên bật faststart)

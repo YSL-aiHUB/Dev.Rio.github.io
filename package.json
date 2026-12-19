@@ -1,0 +1,18 @@
+{
+  "name": "rio-profile-static-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:build": "node scripts/check-build.mjs",
+    "test": "npm run build && npm run check:build"
+  },
+  "devDependencies": {
+    "clean-css": "5.3.3",
+    "html-minifier-terser": "7.2.0",
+    "javascript-obfuscator": "4.1.1"
+  }
+}
