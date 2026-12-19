@@ -76,7 +76,7 @@ html {
   color: var(--ink);
 }
 
-/* Dùng overflow-x: clip thay vì hidden để position: sticky luôn hoạt động trên Safari iOS */
+/* Dùng overflow-x: clip để position: sticky hoạt động mượt trên Safari iOS */
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -89,7 +89,7 @@ body {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
-/* Hạt giấy mịn tạo độ ấm cổ điển */
+/* Vân giấy cực mịn tạo cảm giác ấm */
 body::before {
   content: "";
   position: fixed;
@@ -174,7 +174,7 @@ a, button {
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 /* =========================================================
@@ -184,7 +184,7 @@ a, button {
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
-  padding: var(--s-3) var(--s-3) var(--s-5);
+  padding: var(--s-3) var(--s-3) calc(var(--s-6) + 84px);
   transition: opacity 0.4s var(--ease-dream);
 }
 
@@ -193,7 +193,7 @@ a, button {
 }
 
 /* =========================================================
-   HEADER GỌN (ĐẢM BẢO KHÔNG VỠ TỪ 360px)
+   HEADER GỌN (AN TOÀN TỪ 360px)
 ========================================================= */
 .site-header {
   display: flex;
@@ -641,7 +641,7 @@ a, button {
 }
 
 /* =========================================================
-   THẺ XẾP CHỒNG 3D DÍNH MÀN HÌNH (STICKY STACKED CARDS)
+   THẺ XẾP CHỒNG 3D DÍNH MÀN HÌNH + TRÍCH DẪN THEO GIỜ
 ========================================================= */
 .stacked-section {
   margin-top: var(--s-6);
@@ -654,21 +654,38 @@ a, button {
 .stacked-lead {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.stacked-lead p {
+.stacked-lead > p {
   font-size: 0.94rem;
   color: var(--ink-muted);
   max-width: 36ch;
 }
 
+.time-quote-box {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 34ch;
+}
+
+.time-slot-tag {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 .poetic-note {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.95rem;
+  font-size: 1.06rem;
+  line-height: 1.5;
   color: var(--accent-warm);
-  margin-top: 4px;
 }
 
 .stack-cards {
@@ -781,8 +798,8 @@ a, button {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 14px);
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  transform: translate(-50%, -14px);
   padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--inv-bg);
@@ -790,7 +807,7 @@ a, button {
   font-size: 0.84rem;
   opacity: 0;
   pointer-events: none;
-  z-index: 200;
+  z-index: 220;
   transition: opacity 0.25s ease, transform 0.25s var(--ease-dream);
   white-space: nowrap;
 }
@@ -801,11 +818,145 @@ a, button {
 }
 
 /* =========================================================
+   GÓC LỜI CHỮ PHIM ĐỎ RƯỢU (CORNER LYRIC CARD)
+========================================================= */
+.lyric-widget {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 160;
+  width: min(304px, calc(100vw - 28px));
+  transition: width 0.35s var(--ease-dream);
+}
+
+.lyric-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 94px;
+  align-items: center;
+  min-height: 122px;
+  padding: 16px 12px 14px 18px;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(120, 18, 28, 0.45), transparent 65%),
+    #2F070B;
+  border: 1px solid rgba(232, 197, 107, 0.28);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.3s var(--ease-dream), border-color 0.25s ease;
+}
+
+.lyric-card.no-portrait {
+  grid-template-columns: 1fr;
+  padding-right: 18px;
+}
+
+.lyric-card:hover {
+  border-color: rgba(232, 197, 107, 0.52);
+  transform: translateY(-2px);
+}
+
+.lyric-text-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lyric-line {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.32;
+  color: #E8C56B;
+  text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.55);
+  transition: opacity 0.4s ease, transform 0.4s var(--ease-dream);
+}
+
+.lyric-line.is-fading {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.lyric-line em {
+  font-style: normal;
+  color: #FF5C66;
+}
+
+.lyric-step {
+  font-size: 0.7rem;
+  color: rgba(232, 197, 107, 0.55);
+  letter-spacing: 0.06em;
+}
+
+.lyric-portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 98px;
+  height: 120px;
+  object-fit: cover;
+  object-position: top center;
+  filter: grayscale(100%) contrast(1.18) brightness(0.95);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lyric-portrait[hidden] {
+  display: none;
+}
+
+.lyric-toggle-btn {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  z-index: 5;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 197, 107, 0.35);
+  background: #1C0508;
+  color: #E8C56B;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.lyric-toggle-btn:hover {
+  background: #3B0910;
+  transform: scale(1.06);
+}
+
+.lyric-widget.is-collapsed {
+  width: auto;
+}
+
+.lyric-widget.is-collapsed .lyric-card {
+  display: none;
+}
+
+.lyric-widget.is-collapsed .lyric-toggle-btn {
+  position: static;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.88rem;
+}
+
+/* =========================================================
    CHẾ ĐỘ MÀN HÌNH NGANG / DESKTOP
 ========================================================= */
 @media (orientation: landscape) and (min-width: 740px), (min-width: 860px) {
   .page-shell {
-    padding: var(--s-4) var(--s-5) var(--s-6);
+    padding: var(--s-4) var(--s-5) calc(var(--s-6) + 64px);
   }
 
   .editorial-layout {
@@ -843,6 +994,15 @@ a, button {
   }
 }
 
+@media (max-width: 480px) {
+  .lyric-widget {
+    width: min(272px, calc(100vw - 24px));
+  }
+  .lyric-line {
+    font-size: 0.98rem;
+  }
+}
+
 @media (max-width: 390px) {
   .quiet-btn {
     padding: 0 9px;
@@ -862,7 +1022,8 @@ a, button {
   .page-shell,
   .media-poster,
   .channel-item,
-  .primary-cta {
+  .primary-cta,
+  .lyric-line {
     transition: opacity 0.2s ease !important;
     transform: none !important;
   }
