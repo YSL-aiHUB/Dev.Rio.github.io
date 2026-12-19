@@ -7,6 +7,7 @@ const CONFIG = {
   baseViews: 8203,
   counterNamespace: "rio-profile-rioysl",
   counterKey: "unique-ip-views",
+  signalKey: "night-signals",
   media: {
     portrait: {
       video: "assets/hero-portrait.mp4",
@@ -23,7 +24,7 @@ const CONFIG = {
   }
 };
 
-/* Câu thơ / trích dẫn tự đổi theo khung giờ Việt Nam */
+/* Câu trích dẫn tự đổi theo 4 khung giờ Việt Nam */
 const TIME_QUOTES = {
   morning: {
     label: "Sáng sớm",
@@ -52,6 +53,20 @@ const LYRIC_LINES = [
   "nếu còn chung một nhịp, thì vẫn ở đây <em>đợi nhau</em>"
 ];
 
+/* Bảng sắc sương nền đổi mượt theo 3 chương cuộn (Hero -> Liên kết -> Đang làm) */
+const MIST_CHAPTERS = {
+  dark: [
+    { a: [214, 180, 168], b: [157, 181, 174], alpha: 0.14 }, // Chương 1: Champagne + Xô thơm
+    { a: [122, 166, 164], b: [112, 132, 172], alpha: 0.16 }, // Chương 2: Sương xanh + Chàm dịu
+    { a: [152, 84, 92],   b: [178, 138, 114], alpha: 0.17 }  // Chương 3: Đỏ rượu mờ + Hổ phách
+  ],
+  light: [
+    { a: [188, 146, 132], b: [132, 160, 152], alpha: 0.15 },
+    { a: [124, 156, 176], b: [118, 154, 146], alpha: 0.16 },
+    { a: [172, 122, 122], b: [184, 158, 122], alpha: 0.16 }
+  ]
+};
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mqPortrait = window.matchMedia("(orientation: portrait)");
 
@@ -63,18 +78,57 @@ function lerp(start, end, factor) {
   return start + (end - start) * factor;
 }
 
-/* Trạng thái chung đồng bộ Three.js + Cuộn + Cảm biến nghiêng */
+function lerpRgb(c1, c2, t) {
+  const r = Math.round(lerp(c1[0], c2[0], t));
+  const g = Math.round(lerp(c1[1], c2[1], t));
+  const b = Math.round(lerp(c1[2], c2[2], t));
+  return `${r}, ${g}, ${b}`;
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+/* Trạng thái chuyển động chung */
 const motionState = {
   scrollProgress: 0,
-  sectionStage: 0, // 0 = Hero, 1 = Liên kết, 2 = Thẻ xếp chồng
+  sectionStage: 0, // 0 = Hero, 1 = Liên kết, 2 = Đang làm trở xuống
   pointerX: 0,
   pointerY: 0,
   gyroEnabled: false,
   gyroX: 0,
-  gyroY: 0
+  gyroY: 0,
+  ambientMode: false
 };
 
 let onThemeUpdatedFor3D = null;
+
+function applyMistColorAtStage(stageValue) {
+  const set = currentTheme === "light" ? MIST_CHAPTERS.light : MIST_CHAPTERS.dark;
+  const s = clamp(stageValue, 0, 2);
+  let aRgb;
+  let bRgb;
+  let alpha;
+
+  if (s <= 1) {
+    aRgb = lerpRgb(set[0].a, set[1].a, s);
+    bRgb = lerpRgb(set[0].b, set[1].b, s);
+    alpha = lerp(set[0].alpha, set[1].alpha, s);
+  } else {
+    const t = s - 1;
+    aRgb = lerpRgb(set[1].a, set[2].a, t);
+    bRgb = lerpRgb(set[1].b, set[2].b, t);
+    alpha = lerp(set[1].alpha, set[2].alpha, t);
+  }
+
+  const root = document.documentElement.style;
+  root.setProperty("--mist-a-rgb", aRgb);
+  root.setProperty("--mist-b-rgb", bRgb);
+  root.setProperty("--mist-alpha", alpha.toFixed(3));
+}
 
 /* =========================================================
    2. ĐỔI SÁNG (SƯƠNG SỚM) / TỐI (ĐÊM SƯƠNG)
@@ -107,6 +161,7 @@ function applyTheme(theme) {
     themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
   }
 
+  applyMistColorAtStage(motionState.sectionStage);
   if (typeof onThemeUpdatedFor3D === "function") {
     onThemeUpdatedFor3D(theme);
   }
@@ -118,7 +173,39 @@ themeBtn.addEventListener("click", () => {
 });
 
 /* =========================================================
-   3. VẬT THỂ 3D ĐỔI HÌNH DÁNG THEO TỪNG PHẦN CUỘN (THREE.JS NHẸ)
+   3. CHẾ ĐỘ KHÔNG GIAN (TẮT HẾT CHỮ, CHỈ XEM 3D)
+========================================================= */
+const ambientBtn = document.getElementById("ambient-btn");
+const ambientExitBtn = document.getElementById("ambient-exit-btn");
+
+function setAmbientMode(active) {
+  motionState.ambientMode = active;
+  document.body.classList.toggle("is-ambient", active);
+  if (ambientBtn) ambientBtn.setAttribute("aria-pressed", String(active));
+
+  if (active && reducedMotion) {
+    showToast("Máy đang giảm chuyển động, nền 3D sẽ giữ tĩnh");
+  }
+}
+
+if (ambientBtn) {
+  ambientBtn.addEventListener("click", () => {
+    setAmbientMode(!motionState.ambientMode);
+  });
+}
+
+if (ambientExitBtn) {
+  ambientExitBtn.addEventListener("click", () => setAmbientMode(false));
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && motionState.ambientMode) {
+    setAmbientMode(false);
+  }
+});
+
+/* =========================================================
+   4. VẬT THỂ 3D ĐỔI HÌNH DÁNG THEO 3 CHƯƠNG CUỘN (THREE.JS NHẸ)
 ========================================================= */
 async function initThreeMorphScene() {
   if (reducedMotion) return;
@@ -146,7 +233,7 @@ async function initThreeMorphScene() {
 
     const isLightInit = currentTheme === "light";
 
-    // HÌNH 1 (HERO): Dải lụa xoắn mềm mại
+    // HÌNH 1 (HERO): Dải lụa xoắn
     const shapeHero = new THREE.Group();
     const knotMat = new THREE.MeshStandardMaterial({
       color: isLightInit ? 0xb49589 : 0xd6b4a8,
@@ -181,7 +268,7 @@ async function initThreeMorphScene() {
     shapeLinks.add(crystalCore, crystalShell);
     masterGroup.add(shapeLinks);
 
-    // HÌNH 3 (THẺ XẾP CHỒNG): Quả cầu trăng + vòng quỹ đạo đôi thanh mảnh
+    // HÌNH 3 (THẺ XẾP CHỒNG): Quả cầu trăng + vòng quỹ đạo đôi
     const shapeStack = new THREE.Group();
     const moonMat = new THREE.MeshStandardMaterial({
       color: isLightInit ? 0xb89688 : 0xdfd0c5,
@@ -211,8 +298,8 @@ async function initThreeMorphScene() {
     shapeStack.add(moonSphere, orbitRingA, orbitRingB);
     masterGroup.add(shapeStack);
 
-    // 48 hạt bụi ánh trăng nhẹ
-    const starCount = 48;
+    // Hạt bụi ánh trăng nhẹ
+    const starCount = 52;
     const positions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 9.5;
@@ -230,7 +317,6 @@ async function initThreeMorphScene() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Ánh sáng dịu
     scene.add(new THREE.HemisphereLight(0xf6f0ea, 0x1a1e24, 1.15));
     const keyLight = new THREE.DirectionalLight(0xffe9de, 1.35);
     keyLight.position.set(3.5, 4, 5);
@@ -264,8 +350,8 @@ async function initThreeMorphScene() {
       renderer.setSize(w, h, false);
 
       const isWide = w >= 860;
-      basePosX = isWide ? 1.65 : 0.32;
-      baseScale = isWide ? 1.04 : 0.78;
+      basePosX = isWide ? 1.65 : 0.3;
+      baseScale = isWide ? 1.04 : 0.8;
     }
     layout3D();
     window.addEventListener("resize", layout3D, { passive: true });
@@ -273,6 +359,8 @@ async function initThreeMorphScene() {
     let smoothRotX = 0;
     let smoothRotY = 0;
     let smoothStage = 0;
+    let smoothPosX = basePosX;
+    let smoothScale = baseScale;
     let lastTime = performance.now();
 
     function renderLoop(now) {
@@ -289,52 +377,55 @@ async function initThreeMorphScene() {
       smoothRotY = lerp(smoothRotY, inputX * 0.55, 0.06);
       smoothStage = lerp(smoothStage, motionState.sectionStage, 0.075);
 
-      // Trọng số chuyển hình mượt giữa 3 phần (0 -> 1 -> 2)
       const w0 = clamp(1 - smoothStage, 0, 1);
       const w1 = clamp(1 - Math.abs(smoothStage - 1), 0, 1);
       const w2 = clamp(smoothStage - 1, 0, 1);
 
-      const opacityFactor = themeLightMode ? 0.75 : 1;
+      const ambientBoost = motionState.ambientMode ? 1.38 : 1;
+      const opacityFactor = (themeLightMode ? 0.78 : 1) * ambientBoost;
 
-      // Hình 1: Dải lụa xoắn
       shapeHero.visible = w0 > 0.015;
       if (shapeHero.visible) {
         shapeHero.scale.setScalar(0.55 + w0 * 0.45);
-        knotMat.opacity = w0 * 0.44 * opacityFactor;
+        knotMat.opacity = clamp(w0 * 0.44 * opacityFactor, 0, 0.78);
         knotMesh.rotation.x += dt * 0.14;
         knotMesh.rotation.y += dt * 0.19;
       }
 
-      // Hình 2: Tinh thể cắt mặt
       shapeLinks.visible = w1 > 0.015;
       if (shapeLinks.visible) {
         shapeLinks.scale.setScalar(0.55 + w1 * 0.45);
-        crystalMat.opacity = w1 * 0.34 * opacityFactor;
-        crystalWireMat.opacity = w1 * 0.24 * opacityFactor;
+        crystalMat.opacity = clamp(w1 * 0.34 * opacityFactor, 0, 0.68);
+        crystalWireMat.opacity = clamp(w1 * 0.24 * opacityFactor, 0, 0.52);
         crystalCore.rotation.y += dt * 0.22;
         crystalCore.rotation.x += dt * 0.1;
         crystalShell.rotation.y -= dt * 0.12;
       }
 
-      // Hình 3: Quỹ đạo vòng trăng (dịu hơn để dễ đọc thẻ xếp chồng)
       shapeStack.visible = w2 > 0.015;
       if (shapeStack.visible) {
         shapeStack.scale.setScalar(0.6 + w2 * 0.4);
-        moonMat.opacity = w2 * 0.28 * opacityFactor;
-        orbitMatA.opacity = w2 * 0.36 * opacityFactor;
-        orbitMatB.opacity = w2 * 0.24 * opacityFactor;
+        moonMat.opacity = clamp(w2 * 0.32 * opacityFactor, 0, 0.72);
+        orbitMatA.opacity = clamp(w2 * 0.38 * opacityFactor, 0, 0.72);
+        orbitMatB.opacity = clamp(w2 * 0.26 * opacityFactor, 0, 0.56);
         orbitRingA.rotation.z += dt * 0.11;
         orbitRingB.rotation.z -= dt * 0.08;
       }
 
-      // Vị trí lệch nhẹ theo phần đang đọc (phải -> trái -> giữa phải)
-      const stageShiftX = smoothStage <= 1
-        ? lerp(basePosX, -basePosX * 0.65, smoothStage)
-        : lerp(-basePosX * 0.65, basePosX * 0.8, smoothStage - 1);
+      const targetX = motionState.ambientMode
+        ? 0
+        : smoothStage <= 1
+          ? lerp(basePosX, -basePosX * 0.65, smoothStage)
+          : lerp(-basePosX * 0.65, basePosX * 0.8, smoothStage - 1);
 
-      masterGroup.position.x = stageShiftX;
-      masterGroup.position.y = 0.16 - motionState.scrollProgress * 0.45 + Math.sin(now * 0.00085) * 0.11;
-      masterGroup.scale.setScalar(baseScale);
+      const targetScale = motionState.ambientMode ? baseScale * 1.18 : baseScale;
+
+      smoothPosX = lerp(smoothPosX, targetX, 0.06);
+      smoothScale = lerp(smoothScale, targetScale, 0.06);
+
+      masterGroup.position.x = smoothPosX;
+      masterGroup.position.y = (motionState.ambientMode ? 0 : 0.16 - motionState.scrollProgress * 0.45) + Math.sin(now * 0.00085) * 0.11;
+      masterGroup.scale.setScalar(smoothScale);
       masterGroup.rotation.x = smoothRotX + motionState.scrollProgress * 0.9;
       masterGroup.rotation.y = smoothRotY + motionState.scrollProgress * 1.35;
 
@@ -345,13 +436,13 @@ async function initThreeMorphScene() {
     }
     requestAnimationFrame(renderLoop);
   } catch {
-    // Dự phòng nếu WebGL không sẵn sàng: giữ nền sương mờ
+    // WebGL không sẵn sàng thì giữ nguyên nền sương mờ
   }
 }
 initThreeMorphScene();
 
 /* =========================================================
-   4. CẢM BIẾN NGHIÊNG ĐIỆN THOẠI (NÚT GỌN TRÊN HEADER)
+   5. CẢM BIẾN NGHIÊNG ĐIỆN THOẠI (NÚT GỌN TRÊN HEADER)
 ========================================================= */
 const tiltBtn = document.getElementById("tilt-btn");
 const tiltLabel = document.getElementById("tilt-label");
@@ -484,7 +575,7 @@ window.addEventListener("pointermove", (e) => {
 }, { passive: true });
 
 /* =========================================================
-   5. VIDEO HAI HƯỚNG (DỌC / NGANG) + CHUYỂN CẢNH XOAY
+   6. VIDEO HAI HƯỚNG (DỌC / NGANG) + CHUYỂN CẢNH XOAY
 ========================================================= */
 const pageShell = document.getElementById("page-shell");
 const heroVideo = document.getElementById("hero-video");
@@ -599,7 +690,7 @@ vidMuteBtn.addEventListener("click", () => {
 });
 
 /* =========================================================
-   6. BỘ MÁY CUỘN 3D + ĐỔI DÁNG VẬT THỂ + THẺ XẾP CHỒNG DÍNH
+   7. CUỘN 3D + ĐỔI SẮC SƯƠNG 3 CHƯƠNG + THẺ XẾP CHỒNG + NÉ FOOTER
 ========================================================= */
 const scrollProgressBar = document.getElementById("scroll-progress");
 const heroMediaWrap = document.querySelector('[data-scroll-hero="media"]');
@@ -607,6 +698,8 @@ const heroTextWrap = document.querySelector('[data-scroll-hero="text"]');
 const unfoldEl = document.querySelector("[data-scroll-unfold]");
 const linksSection = document.getElementById("links-section");
 const stackSection = document.getElementById("stack-section");
+const siteFooter = document.getElementById("site-footer");
+const lyricWidget = document.getElementById("lyric-widget");
 const shapeIndicator = document.getElementById("shape-indicator");
 const stackCards = Array.from(document.querySelectorAll("[data-stack-card]"));
 
@@ -618,10 +711,7 @@ function computeSectionStage(vh) {
   if (!linksSection || !stackSection) return motionState.scrollProgress * 2;
   const linksTop = linksSection.getBoundingClientRect().top;
   const stackTop = stackSection.getBoundingClientRect().top;
-
-  // Đoạn 0 -> 1 khi phần Liên kết tiến vào giữa màn hình
   const toLinks = clamp((vh * 0.85 - linksTop) / (vh * 0.55), 0, 1);
-  // Đoạn 1 -> 2 khi phần Đang làm tiến vào giữa màn hình
   const toStack = clamp((vh * 0.82 - stackTop) / (vh * 0.55), 0, 1);
   return toLinks + toStack;
 }
@@ -634,6 +724,9 @@ function updateScroll3D() {
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
   motionState.scrollProgress = clamp(smoothScrollY / maxScroll, 0, 1);
   motionState.sectionStage = computeSectionStage(vh);
+
+  // Chuyển màu hai lớp sương hậu cảnh theo 3 chương cuộn
+  applyMistColorAtStage(motionState.sectionStage);
 
   if (shapeIndicator) {
     if (motionState.sectionStage < 0.5) {
@@ -687,6 +780,12 @@ function updateScroll3D() {
     card.style.opacity = opacity.toFixed(3);
   });
 
+  // Làm mờ nhẹ thẻ lời chữ khi cuộn sát chân trang để không che chữ ký / đồng hồ
+  if (siteFooter && lyricWidget) {
+    const footRect = siteFooter.getBoundingClientRect();
+    lyricWidget.classList.toggle("near-footer", footRect.top < vh - 20);
+  }
+
   if (Math.abs(targetScrollY - smoothScrollY) > 0.2) {
     rafScrollId = requestAnimationFrame(updateScroll3D);
   } else {
@@ -706,7 +805,7 @@ window.addEventListener("resize", triggerScrollFrame, { passive: true });
 if (!reducedMotion) triggerScrollFrame();
 
 /* =========================================================
-   7. NGHIÊNG 3D THEO CHUỘT / CHẠM CHO KHUNG VIDEO & LIÊN KẾT
+   8. NGHIÊNG 3D THEO CHUỘT / CHẠM CHO KHUNG VIDEO & LIÊN KẾT
 ========================================================= */
 if (!reducedMotion) {
   document.querySelectorAll(".tilt-surface").forEach((card) => {
@@ -755,24 +854,49 @@ if (!reducedMotion) {
 }
 
 /* =========================================================
-   8. NHẠC NỀN (assets/bgm.mp3) + TỰ DỪNG KHI ẨN TAB
+   9. DẢI ẢNH PHIM 35MM: TỰ CHUYỂN PLACEHOLDER GỌN NẾU CHƯA UP ẢNH
+========================================================= */
+document.querySelectorAll("[data-film-img]").forEach((img) => {
+  const frame = img.closest(".film-frame");
+  const markPlaceholder = () => {
+    if (frame) frame.classList.add("is-placeholder");
+  };
+  img.addEventListener("error", markPlaceholder);
+  if (img.complete && img.naturalWidth === 0) markPlaceholder();
+});
+
+/* =========================================================
+   10. NHẠC NỀN ĐỒNG BỘ GIỮA HEADER & THẺ CUỐNG VÉ / ĐĨA THAN
 ========================================================= */
 const bgMusic = document.getElementById("bg-music");
 const musicBtn = document.getElementById("music-btn");
 const musicLabel = document.getElementById("music-label");
 const musicIcon = document.getElementById("music-icon");
+const vinylDisc = document.getElementById("vinyl-disc");
+const ticketPlayBtn = document.getElementById("ticket-play-btn");
+const ticketPlayIcon = document.getElementById("ticket-play-icon");
+const ticketPlayLabel = document.getElementById("ticket-play-label");
+const ticketProgress = document.getElementById("ticket-progress");
+const ticketTime = document.getElementById("ticket-time");
+
 bgMusic.volume = 0.35;
 let wasPlayingBeforeHide = false;
+
+const SVG_PLAY = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+const SVG_PAUSE = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
 
 function syncMusicUi(playing) {
   musicBtn.setAttribute("aria-pressed", String(playing));
   musicLabel.textContent = playing ? "Đang phát" : "Nhạc";
-  musicIcon.innerHTML = playing
-    ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
-    : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+  musicIcon.innerHTML = playing ? SVG_PAUSE : SVG_PLAY;
+
+  if (ticketPlayBtn) ticketPlayBtn.setAttribute("aria-pressed", String(playing));
+  if (ticketPlayLabel) ticketPlayLabel.textContent = playing ? "Dừng" : "Phát";
+  if (ticketPlayIcon) ticketPlayIcon.innerHTML = playing ? SVG_PAUSE : SVG_PLAY;
+  if (vinylDisc) vinylDisc.classList.toggle("is-spinning", playing);
 }
 
-musicBtn.addEventListener("click", async () => {
+async function toggleBackgroundMusic() {
   if (bgMusic.paused) {
     try {
       await bgMusic.play();
@@ -784,7 +908,29 @@ musicBtn.addEventListener("click", async () => {
     bgMusic.pause();
     syncMusicUi(false);
   }
+}
+
+musicBtn.addEventListener("click", toggleBackgroundMusic);
+if (ticketPlayBtn) ticketPlayBtn.addEventListener("click", toggleBackgroundMusic);
+
+bgMusic.addEventListener("loadedmetadata", () => {
+  if (ticketTime) ticketTime.textContent = formatTime(bgMusic.duration);
 });
+
+bgMusic.addEventListener("timeupdate", () => {
+  if (!bgMusic.duration) return;
+  if (ticketProgress) {
+    ticketProgress.value = ((bgMusic.currentTime / bgMusic.duration) * 100).toFixed(1);
+  }
+  if (ticketTime) ticketTime.textContent = formatTime(bgMusic.currentTime);
+});
+
+if (ticketProgress) {
+  ticketProgress.addEventListener("input", () => {
+    if (!bgMusic.duration) return;
+    bgMusic.currentTime = (Number(ticketProgress.value) / 100) * bgMusic.duration;
+  });
+}
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -797,7 +943,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* =========================================================
-   9. ĐỒNG HỒ GIỜ VN, CÂU THƠ THEO GIỜ & ĐẾM LƯỢT GHÉ THEO IP
+   11. ĐỒNG HỒ, TRÍCH DẪN THEO GIỜ, LƯỢT GHÉ IP & GỬI TÍN HIỆU
 ========================================================= */
 function updateClockAndPoeticQuote() {
   const now = new Date();
@@ -877,24 +1023,127 @@ async function initViewCounter() {
 }
 initViewCounter();
 
+/* Nút "Gửi một tín hiệu" dùng chung counterapi.dev */
+(function initSignalButton() {
+  const btn = document.getElementById("signal-btn");
+  const label = document.getElementById("signal-btn-label");
+  const countEl = document.getElementById("signal-count");
+  const ringLayer = document.getElementById("signal-ring-layer");
+  if (!btn || !countEl) return;
+
+  let totalSignals = Number(localStorage.getItem("rio_cached_signals") || 0);
+  let alreadySent = localStorage.getItem("rio_signal_sent") === "1";
+
+  function renderSignalUi() {
+    countEl.textContent = `${totalSignals.toLocaleString("vi-VN")} tín hiệu`;
+    btn.classList.toggle("is-sent", alreadySent);
+    if (label) label.textContent = alreadySent ? "Đã gửi tín hiệu" : "Gửi một tín hiệu";
+  }
+
+  function spawnRipple() {
+    if (!ringLayer || reducedMotion) return;
+    const wave = document.createElement("span");
+    wave.className = "signal-ripple";
+    ringLayer.appendChild(wave);
+    setTimeout(() => wave.remove(), 1000);
+  }
+
+  renderSignalUi();
+
+  fetch(`https://api.counterapi.dev/v1/${CONFIG.counterNamespace}/${CONFIG.signalKey}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && typeof data.count === "number") {
+        totalSignals = data.count;
+        localStorage.setItem("rio_cached_signals", String(totalSignals));
+        renderSignalUi();
+      }
+    })
+    .catch(() => {});
+
+  btn.addEventListener("click", async () => {
+    spawnRipple();
+    if (alreadySent) {
+      showToast("Cảm ơn bạn đã ghé qua lần nữa");
+      return;
+    }
+
+    alreadySent = true;
+    localStorage.setItem("rio_signal_sent", "1");
+    totalSignals += 1;
+    localStorage.setItem("rio_cached_signals", String(totalSignals));
+    renderSignalUi();
+    showToast("Tín hiệu đã được gửi đi");
+
+    try {
+      const res = await fetch(`https://api.counterapi.dev/v1/${CONFIG.counterNamespace}/${CONFIG.signalKey}/up`);
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.count === "number") {
+          totalSignals = data.count;
+          localStorage.setItem("rio_cached_signals", String(totalSignals));
+          renderSignalUi();
+        }
+      }
+    } catch {
+      // Giữ số đếm tạm ở localStorage nếu mất kết nối
+    }
+  });
+})();
+
 /* =========================================================
-   10. REVEAL NHẸ, SAO CHÉP, CHIA SẺ & THẺ LỜI CHỮ ĐỎ RƯỢU
+   12. LẤY NÉT ỐNG KÍNH, CHỮ KÝ TỰ VẼ & REVEAL NHẸ
 ========================================================= */
-const reveals = document.querySelectorAll(".reveal-soft");
-if ("IntersectionObserver" in window && !reducedMotion) {
-  const io = new IntersectionObserver((entries) => {
+const sigWrap = document.getElementById("signature-wrap");
+const sigPaths = Array.from(document.querySelectorAll(".sig-path"));
+
+sigPaths.forEach((p) => {
+  const len = p.getTotalLength();
+  p.style.strokeDasharray = `${len}`;
+  p.style.strokeDashoffset = reducedMotion ? "0" : `${len}`;
+});
+
+if (reducedMotion || !("IntersectionObserver" in window)) {
+  document.querySelectorAll(".reveal-soft").forEach((el) => el.classList.add("is-visible"));
+  document.querySelectorAll(".soft-focus").forEach((el) => el.classList.add("is-focused"));
+  if (sigWrap) sigWrap.classList.add("is-drawn");
+} else {
+  const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add("is-visible");
-        io.unobserve(entry.target);
+        revealObserver.unobserve(entry.target);
       }
     });
   }, { threshold: 0.1 });
-  reveals.forEach((el) => io.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add("is-visible"));
+  document.querySelectorAll(".reveal-soft").forEach((el) => revealObserver.observe(el));
+
+  const focusObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-focused");
+        focusObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll(".soft-focus").forEach((el) => focusObserver.observe(el));
+
+  if (sigWrap) {
+    const sigObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          sigWrap.classList.add("is-drawn");
+          sigObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    sigObserver.observe(sigWrap);
+  }
 }
 
+/* =========================================================
+   13. TOAST, COPY, CHIA SẺ & THẺ LỜI CHỮ ĐỎ RƯỢU
+========================================================= */
 let toastTimer;
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -973,7 +1222,7 @@ document.getElementById("share-btn").addEventListener("click", async () => {
     clearInterval(timer);
     if (reducedMotion) return;
     timer = setInterval(() => {
-      if (!document.hidden && !widget.classList.contains("is-collapsed")) {
+      if (!document.hidden && !motionState.ambientMode && !widget.classList.contains("is-collapsed")) {
         renderLine(idx + 1, true);
       }
     }, 3600);
