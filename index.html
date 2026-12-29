@@ -35,22 +35,34 @@
     <div class="scroll-rail-fill" id="scroll-progress"></div>
   </div>
 
-  <!-- Hậu cảnh sương đổi sắc theo 3 chương cuộn + Vật thể 3D Three.js -->
+  <!-- Hậu cảnh sương đổi sắc 3 chương + Vật thể 3D thở theo nhịp nhạc -->
   <div class="dream-stage" aria-hidden="true">
     <div class="mist-glow mist-one" id="mist-one"></div>
     <div class="mist-glow mist-two" id="mist-two"></div>
     <canvas id="three-canvas"></canvas>
   </div>
 
-  <!-- Nút thoát khi bật chế độ Không gian (ẩn hết chữ) -->
-  <button
-    type="button"
-    class="ambient-exit-pill"
-    id="ambient-exit-btn"
-    aria-label="Hiện lại nội dung trang"
-  >
-    Hiện lại chữ
-  </button>
+  <!-- BẢN XEM TRƯỚC TOÀN MÀN HÌNH (CHẾ ĐỘ KHÔNG GIAN) -->
+  <div class="ambient-hud" id="ambient-hud" aria-hidden="true">
+    <div class="ambient-top-note">
+      <span>Rio / @Rioysl</span>
+      <span id="ambient-mode-hint">Vuốt tay hoặc bật Nghiêng để xoay</span>
+    </div>
+
+    <div class="ambient-bar" role="toolbar" aria-label="Điều khiển không gian 3D">
+      <div class="ambient-shapes" role="group" aria-label="Chọn hình khối 3D">
+        <button type="button" class="ambient-chip" data-ambient-stage="0" aria-pressed="true">01</button>
+        <button type="button" class="ambient-chip" data-ambient-stage="1" aria-pressed="false">02</button>
+        <button type="button" class="ambient-chip" data-ambient-stage="2" aria-pressed="false">03</button>
+      </div>
+
+      <span class="ambient-sep" aria-hidden="true"></span>
+
+      <button type="button" class="ambient-chip" id="ambient-tilt-btn" aria-pressed="false">Nghiêng</button>
+      <button type="button" class="ambient-chip" id="ambient-music-btn" aria-pressed="false">Nhạc</button>
+      <button type="button" class="ambient-exit-btn" id="ambient-exit-btn">Hiện chữ</button>
+    </div>
+  </div>
 
   <div class="page-shell" id="page-shell">
     <!-- HEADER GỌN: NGHIÊNG + KHÔNG GIAN + NHẠC + SÁNG/TỐI -->
@@ -286,93 +298,137 @@
         </div>
       </section>
 
-      <!-- DẢI ẢNH PHIM 35MM KÉO NGANG (FILMSTRIP) -->
+      <!-- DẢI ẢNH PHIM 35MM KÉO NGANG CÓ LẬT 3D MẶT SAU (3D PRINT FLIP) -->
       <section class="filmstrip-section" id="filmstrip-section" aria-labelledby="film-heading">
         <div class="filmstrip-head">
           <h2 class="section-title soft-focus" id="film-heading">Cuộn phim</h2>
-          <span class="filmstrip-hint">Kéo ngang để lướt 4 khung hình</span>
+          <span class="filmstrip-hint">Kéo ngang, chạm vào ảnh để lật xem mặt sau</span>
         </div>
 
         <div class="filmstrip-track" role="region" aria-label="Dải ảnh phim 35mm">
-          <figure class="film-frame" style="--tilt-deg: -1.4deg">
-            <div class="film-sprockets" aria-hidden="true"></div>
-            <div class="film-photo-box">
-              <img
-                src="assets/film-1.jpg"
-                alt="Khung hình phim 01 của Rio"
-                width="320"
-                height="400"
-                loading="lazy"
-                data-film-img
-              />
-              <span class="film-placeholder-label" aria-hidden="true">assets/film-1.jpg (4:5)</span>
-            </div>
-            <figcaption class="film-cap">
-              <span>01</span>
-              <time>Tháng 09, 2026</time>
-            </figcaption>
-            <div class="film-sprockets" aria-hidden="true"></div>
-          </figure>
+          <!-- Khung 01 -->
+          <div class="film-frame-slot" style="--tilt-deg: -1.4deg">
+            <button type="button" class="film-flip-btn" data-film-flip aria-pressed="false" aria-label="Lật xem mặt sau khung hình 01">
+              <div class="film-flip-inner">
+                <div class="film-face film-front">
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                  <div class="film-photo-box">
+                    <img src="assets/film-1.jpg" alt="Khung hình phim 01 của Rio" width="640" height="800" loading="lazy" data-film-img />
+                    <span class="film-placeholder-label" aria-hidden="true">assets/film-1.jpg (640x800)</span>
+                  </div>
+                  <div class="film-cap">
+                    <span>01</span>
+                    <time>Tháng 09, 2026</time>
+                  </div>
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                </div>
 
-          <figure class="film-frame" style="--tilt-deg: 1.2deg">
-            <div class="film-sprockets" aria-hidden="true"></div>
-            <div class="film-photo-box">
-              <img
-                src="assets/film-2.jpg"
-                alt="Khung hình phim 02 của Rio"
-                width="320"
-                height="400"
-                loading="lazy"
-                data-film-img
-              />
-              <span class="film-placeholder-label" aria-hidden="true">assets/film-2.jpg (4:5)</span>
-            </div>
-            <figcaption class="film-cap">
-              <span>02</span>
-              <time>Tháng 10, 2026</time>
-            </figcaption>
-            <div class="film-sprockets" aria-hidden="true"></div>
-          </figure>
+                <div class="film-face film-back">
+                  <span class="back-stamp">FRAME 01A / 35MM</span>
+                  <p class="back-note">
+                    Một buổi tối ít gió, giữ lại góc ánh sáng dịu trước khi phố tắt dần đèn.
+                  </p>
+                  <div class="back-meta">
+                    <span>Ghi chú tay, Rio</span>
+                    <span>Chạm để lật lại</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
 
-          <figure class="film-frame" style="--tilt-deg: -0.9deg">
-            <div class="film-sprockets" aria-hidden="true"></div>
-            <div class="film-photo-box">
-              <img
-                src="assets/film-3.jpg"
-                alt="Khung hình phim 03 của Rio"
-                width="320"
-                height="400"
-                loading="lazy"
-                data-film-img
-              />
-              <span class="film-placeholder-label" aria-hidden="true">assets/film-3.jpg (4:5)</span>
-            </div>
-            <figcaption class="film-cap">
-              <span>03</span>
-              <time>Tháng 11, 2026</time>
-            </figcaption>
-            <div class="film-sprockets" aria-hidden="true"></div>
-          </figure>
+          <!-- Khung 02 -->
+          <div class="film-frame-slot" style="--tilt-deg: 1.2deg">
+            <button type="button" class="film-flip-btn" data-film-flip aria-pressed="false" aria-label="Lật xem mặt sau khung hình 02">
+              <div class="film-flip-inner">
+                <div class="film-face film-front">
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                  <div class="film-photo-box">
+                    <img src="assets/film-2.jpg" alt="Khung hình phim 02 của Rio" width="640" height="800" loading="lazy" data-film-img />
+                    <span class="film-placeholder-label" aria-hidden="true">assets/film-2.jpg (640x800)</span>
+                  </div>
+                  <div class="film-cap">
+                    <span>02</span>
+                    <time>Tháng 10, 2026</time>
+                  </div>
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                </div>
 
-          <figure class="film-frame" style="--tilt-deg: 1.6deg">
-            <div class="film-sprockets" aria-hidden="true"></div>
-            <div class="film-photo-box">
-              <img
-                src="assets/film-4.jpg"
-                alt="Khung hình phim 04 của Rio"
-                width="320"
-                height="400"
-                loading="lazy"
-                data-film-img
-              />
-              <span class="film-placeholder-label" aria-hidden="true">assets/film-4.jpg (4:5)</span>
-            </div>
-            <figcaption class="film-cap">
-              <span>04</span>
-              <time>Tháng 12, 2026</time>
-            </figcaption>
-            <div class="film-sprockets" aria-hidden="true"></div>
-          </figure>
+                <div class="film-face film-back">
+                  <span class="back-stamp">FRAME 02A / 35MM</span>
+                  <p class="back-note">
+                    Góc bàn quen những hôm ngồi chỉnh lại từng dòng chữ và cắt clip mới.
+                  </p>
+                  <div class="back-meta">
+                    <span>Ghi chú tay, Rio</span>
+                    <span>Chạm để lật lại</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Khung 03 -->
+          <div class="film-frame-slot" style="--tilt-deg: -0.9deg">
+            <button type="button" class="film-flip-btn" data-film-flip aria-pressed="false" aria-label="Lật xem mặt sau khung hình 03">
+              <div class="film-flip-inner">
+                <div class="film-face film-front">
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                  <div class="film-photo-box">
+                    <img src="assets/film-3.jpg" alt="Khung hình phim 03 của Rio" width="640" height="800" loading="lazy" data-film-img />
+                    <span class="film-placeholder-label" aria-hidden="true">assets/film-3.jpg (640x800)</span>
+                  </div>
+                  <div class="film-cap">
+                    <span>03</span>
+                    <time>Tháng 11, 2026</time>
+                  </div>
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                </div>
+
+                <div class="film-face film-back">
+                  <span class="back-stamp">FRAME 03A / 35MM</span>
+                  <p class="back-note">
+                    Có những khoảng lặng không cần ghi nhiều lời, chỉ cần nhớ đúng tông màu hôm đó.
+                  </p>
+                  <div class="back-meta">
+                    <span>Ghi chú tay, Rio</span>
+                    <span>Chạm để lật lại</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Khung 04 -->
+          <div class="film-frame-slot" style="--tilt-deg: 1.5deg">
+            <button type="button" class="film-flip-btn" data-film-flip aria-pressed="false" aria-label="Lật xem mặt sau khung hình 04">
+              <div class="film-flip-inner">
+                <div class="film-face film-front">
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                  <div class="film-photo-box">
+                    <img src="assets/film-4.jpg" alt="Khung hình phim 04 của Rio" width="640" height="800" loading="lazy" data-film-img />
+                    <span class="film-placeholder-label" aria-hidden="true">assets/film-4.jpg (640x800)</span>
+                  </div>
+                  <div class="film-cap">
+                    <span>04</span>
+                    <time>Tháng 12, 2026</time>
+                  </div>
+                  <div class="film-sprockets" aria-hidden="true"></div>
+                </div>
+
+                <div class="film-face film-back">
+                  <span class="back-stamp">FRAME 04A / 35MM</span>
+                  <p class="back-note">
+                    Khép lại cuộn phim cuối năm 2026, chuẩn bị cho mấy ý tưởng tiếp theo.
+                  </p>
+                  <div class="back-meta">
+                    <span>Ghi chú tay, Rio</span>
+                    <span>Chạm để lật lại</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -436,7 +492,7 @@
       </section>
     </main>
 
-    <!-- FOOTER VỚI CHỮ KÝ VIẾT TAY TỰ VẼ (SVG SIGNATURE) -->
+    <!-- FOOTER VỚI CHỮ KÝ VIẾT TAY TỰ VẼ + NÚT KÝ BẰNG TAY -->
     <footer class="site-footer" id="site-footer">
       <div class="signature-wrap" id="signature-wrap">
         <svg
@@ -448,16 +504,15 @@
           aria-label="Chữ ký tay Rio"
           role="img"
         >
-          <!-- Nét sổ R -->
           <path class="sig-path sig-1" d="M36 13 C33 25, 29 39, 26 51" />
-          <!-- Bụng R nối liền chữ i và o -->
           <path class="sig-path sig-2" d="M23 20 C31 11, 57 9, 56 20 C55 29, 38 31, 33 30 C42 33, 50 45, 59 47 C68 49, 77 37, 81 28 C78 36, 76 46, 84 47 C92 48, 100 37, 105 30 C102 38, 103 48, 113 47 C122 46, 128 35, 123 28 C118 22, 107 24, 105 31 C108 37, 122 36, 134 33" />
-          <!-- Dấu chấm chữ i -->
           <path class="sig-path sig-3" d="M82 17 C83 16, 85 16, 85 18" />
-          <!-- Nét gạch đuôi mềm -->
           <path class="sig-path sig-4" d="M20 58 C58 53, 112 50, 152 54" />
         </svg>
-        <span class="footer-copy">2026, Rio (@Rioysl)</span>
+        <div class="sig-meta-row">
+          <span class="footer-copy">2026, Rio (@Rioysl)</span>
+          <button type="button" class="caption-link" id="open-sig-pad">Ký bằng tay</button>
+        </div>
       </div>
 
       <div class="footer-meta">
@@ -467,7 +522,7 @@
     </footer>
   </div>
 
-  <!-- THẺ LỜI CHỮ PHIM ĐỎ RƯỢU GÓC PHẢI DƯỚI -->
+  <!-- THẺ LỜI CHỮ ĐỎ RƯỢU GÓC PHẢI DƯỚI (KHỚP GIÂY BÀI NHẠC) -->
   <aside class="lyric-widget" id="lyric-widget" aria-label="Góc lời chữ">
     <button
       type="button"
@@ -482,7 +537,10 @@
     <div class="lyric-card" id="lyric-card" title="Chạm để đổi câu tiếp theo">
       <div class="lyric-text-wrap">
         <p class="lyric-line" id="lyric-line"></p>
-        <span class="lyric-step tabular" id="lyric-step">01 / 05</span>
+        <div class="lyric-meta-row">
+          <span class="lyric-step tabular" id="lyric-step">01 / 05</span>
+          <span class="lyric-sync-tag" id="lyric-sync-tag">Tự chạy</span>
+        </div>
       </div>
 
       <img
@@ -490,12 +548,39 @@
         alt=""
         class="lyric-portrait"
         id="lyric-portrait"
-        width="98"
-        height="120"
+        width="94"
+        height="116"
         loading="lazy"
       />
     </div>
   </aside>
+
+  <!-- KHUNG THỬ NÉT CHỮ KÝ BẰNG TAY THẬT -->
+  <div class="sig-modal" id="sig-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+    <div class="sig-sheet">
+      <div class="sig-sheet-head">
+        <h2 class="sig-sheet-title" id="sig-modal-title">Ký tên bằng tay</h2>
+        <button type="button" class="caption-link" id="sig-close-btn">Đóng</button>
+      </div>
+
+      <p class="sig-sheet-desc">
+        Vẽ chữ ký của bạn bằng ngón tay hoặc chuột lên dòng kẻ bên dưới, sau đó chạy thử trực tiếp hoặc sao chép mã SVG.
+      </p>
+
+      <div class="sig-canvas-box">
+        <canvas id="sig-canvas" width="352" height="136" aria-label="Bảng vẽ chữ ký"></canvas>
+        <span class="sig-baseline" aria-hidden="true"></span>
+        <span class="sig-placeholder" id="sig-placeholder" aria-hidden="true">Ký tên ở đây</span>
+      </div>
+
+      <div class="sig-actions">
+        <button type="button" class="text-action-btn sig-act-btn" id="sig-clear-btn">Xóa nét</button>
+        <button type="button" class="text-action-btn sig-act-btn" id="sig-reset-btn">Mặc định</button>
+        <button type="button" class="text-action-btn sig-act-btn" id="sig-copy-btn">Chép mã SVG</button>
+        <button type="button" class="primary-cta sig-act-btn" id="sig-apply-btn">Chạy thử</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Chỉ dùng nhạc không bản quyền hoặc nhạc của chính bạn -->
   <audio id="bg-music" loop preload="metadata" src="assets/bgm.mp3"></audio>
