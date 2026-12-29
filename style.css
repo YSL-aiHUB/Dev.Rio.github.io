@@ -29,7 +29,6 @@
   --inv-muted: #57544F;
   --inv-line: rgba(26, 28, 33, 0.13);
 
-  /* Biến RGB sương nền, được JS nội suy mượt theo 3 chương cuộn */
   --mist-a-rgb: 214, 180, 168;
   --mist-b-rgb: 157, 181, 174;
   --mist-alpha: 0.15;
@@ -64,6 +63,23 @@
 }
 
 /* =========================================================
+   HIỆU ỨNG LAN TRÒN KHI ĐỔI SÁNG / TỐI (VIEW TRANSITIONS API)
+========================================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* =========================================================
    NỀN TẢNG & ACCESSIBILITY
 ========================================================= */
 *, *::before, *::after {
@@ -80,7 +96,6 @@ html {
   color: var(--ink);
 }
 
-/* Dùng overflow-x: clip để position: sticky luôn chạy ổn trên Safari iOS */
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -89,7 +104,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.68;
   overflow-x: clip;
-  transition: background-color 0.55s ease, color 0.55s ease;
+  transition: background-color 0.5s ease, color 0.5s ease;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
@@ -152,7 +167,6 @@ a, button {
   position: absolute;
   border-radius: 50%;
   filter: blur(115px);
-  will-change: background;
 }
 
 .mist-one {
@@ -182,38 +196,106 @@ a, button {
 }
 
 /* =========================================================
-   CHẾ ĐỘ KHÔNG GIAN (TẮT HẾT CHỮ, CHỈ XEM 3D)
+   CHẾ ĐỘ KHÔNG GIAN: BẢN XEM TRƯỚC 3D TOÀN MÀN HÌNH
 ========================================================= */
-.ambient-exit-pill {
+.ambient-hud {
   position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 16px);
+  inset: 0;
   z-index: 210;
-  min-height: 46px;
-  padding: 0 20px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-dream);
+}
+
+.ambient-top-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.ambient-top-note span:last-child {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.ambient-bar {
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(15, 17, 21, 0.72);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: #F4EFEA;
-  font-size: 0.88rem;
-  letter-spacing: 0.01em;
-  opacity: 0;
-  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform: translateY(18px);
+  transition: transform 0.45s var(--ease-dream);
+}
+
+[data-theme="light"] .ambient-bar {
+  background: rgba(247, 243, 236, 0.84);
+  border-color: rgba(26, 28, 33, 0.16);
+}
+
+.ambient-shapes {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ambient-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+.ambient-chip,
+.ambient-exit-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: opacity 0.4s var(--ease-dream), transform 0.4s var(--ease-dream), border-color 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-[data-theme="light"] .ambient-exit-pill {
-  background: rgba(247, 243, 236, 0.82);
-  color: #1A1C21;
-  border-color: rgba(26, 28, 33, 0.18);
-}
-
-.ambient-exit-pill:hover {
+.ambient-chip[aria-pressed="true"] {
   border-color: var(--accent-warm);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.ambient-exit-btn {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  padding: 0 15px;
+}
+
+body.is-ambient {
+  overflow: hidden;
+  touch-action: none;
 }
 
 body.is-ambient .page-shell {
@@ -232,14 +314,17 @@ body.is-ambient #three-canvas {
   opacity: 1;
 }
 
-body.is-ambient .ambient-exit-pill {
+body.is-ambient .ambient-hud {
   opacity: 1;
+}
+
+body.is-ambient .ambient-bar {
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 /* =========================================================
-   KHUNG TRANG & CHUYỂN CẢNH XOAY DỌC / NGANG
+   KHUNG TRANG & HEADER
 ========================================================= */
 .page-shell {
   width: 100%;
@@ -253,9 +338,6 @@ body.is-ambient .ambient-exit-pill {
   opacity: 0.5;
 }
 
-/* =========================================================
-   HEADER GỌN
-========================================================= */
 .site-header {
   display: flex;
   flex-wrap: wrap;
@@ -443,6 +525,8 @@ body.is-ambient .ambient-exit-pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  cursor: pointer;
+  border: none;
   transition: transform 0.28s var(--ease-dream), opacity 0.25s ease;
 }
 
@@ -840,7 +924,7 @@ body.is-ambient .ambient-exit-pill {
 }
 
 /* =========================================================
-   DẢI ẢNH PHIM 35MM KÉO NGANG (FILMSTRIP)
+   DẢI ẢNH PHIM 35MM KÉO NGANG + LẬT 3D MẶT SAU (3D PRINT FLIP)
 ========================================================= */
 .filmstrip-section {
   margin-top: var(--s-6);
@@ -866,7 +950,7 @@ body.is-ambient .ambient-exit-pill {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 4px 22px;
+  padding: 16px 6px 26px;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
@@ -880,34 +964,67 @@ body.is-ambient .ambient-exit-pill {
   border-radius: 999px;
 }
 
-.film-frame {
+.film-frame-slot {
   flex: 0 0 74vw;
   max-width: 268px;
   scroll-snap-align: start;
+  perspective: 1100px;
+  transform: rotate(var(--tilt-deg, 0deg));
+  transition: transform 0.42s var(--ease-dream);
+}
+
+.film-frame-slot:hover,
+.film-frame-slot.is-flipped {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.film-flip-btn {
+  width: 100%;
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.film-flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s var(--ease-dream);
+}
+
+.film-frame-slot.is-flipped .film-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.film-face {
+  border-radius: 6px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34);
+}
+
+[data-theme="light"] .film-face {
+  box-shadow: 0 16px 32px rgba(26, 28, 33, 0.16);
+}
+
+/* Mặt trước: phim 35mm */
+.film-front {
   background: #141518;
   border: 1px solid rgba(244, 239, 234, 0.14);
-  border-radius: 6px;
   padding: 10px 10px 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   color: #EAE4D9;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34);
-  transform: rotate(var(--tilt-deg, 0deg));
-  transition: transform 0.38s var(--ease-dream), border-color 0.3s ease;
 }
 
-[data-theme="light"] .film-frame {
+[data-theme="light"] .film-front {
   background: #1D1E22;
-  box-shadow: 0 16px 32px rgba(26, 28, 33, 0.16);
 }
 
-.film-frame:hover {
-  transform: rotate(0deg) translateY(-4px);
-  border-color: rgba(214, 180, 168, 0.45);
-}
-
-/* Lỗ răng cưa phim 35mm vẽ bằng repeating-linear-gradient */
 .film-sprockets {
   height: 8px;
   width: 100%;
@@ -951,11 +1068,11 @@ body.is-ambient .ambient-exit-pill {
   padding: 0 12px;
 }
 
-.film-frame.is-placeholder .film-photo-box img {
+.film-frame-slot.is-placeholder .film-photo-box img {
   display: none;
 }
 
-.film-frame.is-placeholder .film-placeholder-label {
+.film-frame-slot.is-placeholder .film-placeholder-label {
   display: block;
 }
 
@@ -970,6 +1087,57 @@ body.is-ambient .ambient-exit-pill {
   padding: 0 2px;
 }
 
+/* Mặt sau: giấy ảnh in cổ điển ghi chú tay */
+.film-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 29px,
+      rgba(26, 28, 33, 0.06) 30px
+    ),
+    #EFE9DD;
+  border: 1px solid rgba(26, 28, 33, 0.16);
+  color: #1D1E22;
+  padding: 20px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.back-stamp {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: #6B5D54;
+  border: 1px solid rgba(107, 93, 84, 0.35);
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.back-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: #23221F;
+}
+
+.back-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(26, 28, 33, 0.18);
+  font-size: 0.74rem;
+  color: #6A665E;
+}
+
 /* =========================================================
    THẺ NHẠC CUỐNG VÉ / ĐĨA THAN & NÚT GỬI MỘT TÍN HIỆU
 ========================================================= */
@@ -981,7 +1149,6 @@ body.is-ambient .ambient-exit-pill {
   align-items: stretch;
 }
 
-/* Thẻ cuống vé cũ có rãnh cắt */
 .ticket-player {
   position: relative;
   display: grid;
@@ -1002,7 +1169,6 @@ body.is-ambient .ambient-exit-pill {
   min-width: 0;
 }
 
-/* Đĩa than thu nhỏ xoay chậm khi phát nhạc */
 .vinyl-disc {
   position: relative;
   flex-shrink: 0;
@@ -1127,7 +1293,6 @@ body.is-ambient .ambient-exit-pill {
   padding: 14px 18px;
 }
 
-/* Lỗ bán nguyệt mô phỏng cuống vé xé tay */
 .ticket-stub::before,
 .ticket-stub::after {
   content: "";
@@ -1169,7 +1334,6 @@ body.is-ambient .ambient-exit-pill {
   color: var(--accent-warm);
 }
 
-/* Hộp Gửi một tín hiệu */
 .signal-box {
   padding: 22px 24px;
   border-radius: var(--radius);
@@ -1265,7 +1429,7 @@ body.is-ambient .ambient-exit-pill {
 }
 
 /* =========================================================
-   FOOTER VỚI CHỮ KÝ VIẾT TAY TỰ VẼ (SVG SIGNATURE)
+   FOOTER VỚI CHỮ KÝ VIẾT TAY TỰ VẼ + MODAL KÝ TAY
 ========================================================= */
 .site-footer {
   margin-top: var(--s-6);
@@ -1310,14 +1474,127 @@ body.is-ambient .ambient-exit-pill {
   stroke-dashoffset: 0 !important;
 }
 
+.sig-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .footer-meta {
   display: inline-flex;
   align-items: center;
   gap: 14px;
 }
 
+.sig-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  background: rgba(10, 12, 16, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.sig-modal[hidden] {
+  display: none;
+}
+
+.sig-sheet {
+  width: min(440px, 100%);
+  padding: 22px 20px;
+  border-radius: var(--radius);
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sig-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sig-sheet-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+
+.sig-sheet-desc {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.sig-canvas-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 176 / 68;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+#sig-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sig-baseline {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 24%;
+  border-bottom: 1px dashed var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sig-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-muted);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sig-placeholder.is-hidden {
+  display: none;
+}
+
+.sig-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sig-act-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.84rem;
+  padding: 0 12px;
+}
+
 /* =========================================================
-   REVEAL NHẸ & TOAST
+   REVEAL NHẸ, TOAST & GÓC LỜI CHỮ ĐỎ RƯỢU
 ========================================================= */
 .reveal-soft {
   opacity: 0;
@@ -1343,7 +1620,7 @@ body.is-ambient .ambient-exit-pill {
   font-size: 0.84rem;
   opacity: 0;
   pointer-events: none;
-  z-index: 220;
+  z-index: 240;
   transition: opacity 0.25s ease, transform 0.25s var(--ease-dream);
   white-space: nowrap;
 }
@@ -1353,9 +1630,6 @@ body.is-ambient .ambient-exit-pill {
   transform: translate(-50%, 0);
 }
 
-/* =========================================================
-   GÓC LỜI CHỮ PHIM ĐỎ RƯỢU (TỰ MỜ NHẸ KHI SÁT FOOTER)
-========================================================= */
 .lyric-widget {
   position: fixed;
   right: max(14px, env(safe-area-inset-right, 0px));
@@ -1416,7 +1690,7 @@ body.is-ambient .ambient-exit-pill {
   line-height: 1.32;
   color: #E8C56B;
   text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.45);
-  transition: opacity 0.4s ease, transform 0.4s var(--ease-dream);
+  transition: opacity 0.38s ease, transform 0.38s var(--ease-dream);
 }
 
 .lyric-line.is-fading {
@@ -1429,10 +1703,24 @@ body.is-ambient .ambient-exit-pill {
   color: #FF5C66;
 }
 
+.lyric-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .lyric-step {
   font-size: 0.7rem;
-  color: rgba(232, 197, 107, 0.55);
+  color: rgba(232, 197, 107, 0.58);
   letter-spacing: 0.06em;
+}
+
+.lyric-sync-tag {
+  font-size: 0.66rem;
+  color: rgba(255, 198, 130, 0.72);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 197, 107, 0.22);
 }
 
 .lyric-portrait {
@@ -1535,14 +1823,14 @@ body.is-ambient .ambient-exit-pill {
     padding: 34px 30px;
   }
 
-  .film-frame {
+  .film-frame-slot {
     flex: 1 1 0;
     max-width: none;
   }
 
   .filmstrip-track {
     overflow-x: visible;
-    padding: 16px 2px 24px;
+    padding: 18px 2px 26px;
   }
 
   .closing-deck {
@@ -1583,9 +1871,18 @@ body.is-ambient .ambient-exit-pill {
   .channel-item,
   .primary-cta,
   .lyric-line,
-  .sig-path {
+  .sig-path,
+  .film-flip-inner,
+  .film-frame-slot {
     transition: opacity 0.2s ease !important;
     transform: none !important;
+  }
+  .film-frame-slot.is-flipped .film-front {
+    display: none;
+  }
+  .film-frame-slot.is-flipped .film-back {
+    position: static;
+    transform: none;
   }
   .vinyl-disc {
     animation: none !important;
